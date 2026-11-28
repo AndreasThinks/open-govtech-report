@@ -72,14 +72,23 @@ and worker status, including the new authorization and assignment tables.
 `RecurringAuthorization` is a frozen dataclass containing:
 
 - `authorization_id`
-- `monthly_usd` (at most $5)
-- `run_usd` (at most $2)
+- `monthly_usd` (at most $50, `MAX_MONTHLY_USD`)
+- `run_usd` (at most $20 per metadata increment, `MAX_RUN_USD`)
 - timezone-aware `approved_at` and `effective_at`
 
 `approve_authorization(db, authorization)` is an explicit administrative operation.
 It persists one immutable policy; repeated identical approval is idempotent.
 Changing its ID, caps or timestamps is rejected, including increases and attempted
 monthly resets. There is no renewal/rollover/reset operation.
+
+`supersede_authorization(db, authorization, previous_id=...)` is the only way to
+change the policy. It appends a new policy to the immutable
+`openrouter_authorization_supersessions` table and must name the currently active
+ID; the original row and earlier supersessions are never altered. Only the latest
+policy authorizes claims. Monthly capacity is counted across all recurring policies,
+so a mid-month supersession never adds spend for that month beyond the new cap.
+The caps were raised from $5/month and $2/increment on 2026-11-28, with the
+project owner's approval, to clear the classification backlog.
 
 Construct `PeriodBudget(db, authorization=authorization,
 increment_id=verified_metadata_revision, enabled=True)` and inject it into the

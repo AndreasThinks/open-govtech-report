@@ -45,6 +45,18 @@ python -m govtech_scraper.cloud_worker --mode approve-recurring \
   --approved-at APPROVED_TIME_WITH_OFFSET --effective-at EFFECTIVE_TIME_WITH_OFFSET
 ```
 
+To replace the active policy (for example, to raise its caps), supersede it by name:
+
+```sh
+python -m govtech_scraper.cloud_worker --mode supersede-recurring \
+  --previous-authorization-id ACTIVE_ID --authorization-id NEW_ID \
+  --monthly-usd 50 --increment-usd 20 \
+  --approved-at APPROVED_TIME_WITH_OFFSET --effective-at EFFECTIVE_TIME_WITH_OFFSET
+```
+
+The cron command must then pass `--authorization-id NEW_ID`; the old ID stops
+authorizing claims.
+
 No ordinary startup environment flag bootstraps, restores or approves authority.
 Approval is the existing immutable recurring policy, separate from historical
 one-off spending. Administrative commands never infer or publish.

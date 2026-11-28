@@ -15,6 +15,12 @@ from typing import Callable
 from ..db import Database
 from .evidence import BudgetExhausted, OpenRouterBudget, ensure_evidence_schema
 
+# Hard ceilings for any recurring authorization, approved by the project owner on
+# 2026-11-28 to clear the classification backlog. Actual spend is what the worker
+# uses; these bound what any single approval may allow.
+MAX_MONTHLY_USD = 50
+MAX_RUN_USD = 20
+
 
 @dataclass(frozen=True)
 class RecurringAuthorization:
@@ -27,9 +33,10 @@ class RecurringAuthorization:
     def serialized(self) -> str:
         if not self.authorization_id or self.authorization_id == 'legacy-one-off':
             raise BudgetExhausted('Invalid recurring authorization ID')
-        for value, maximum in ((self.monthly_usd, 5), (self.run_usd, 2)):
+        for value, maximum in ((self.monthly_usd, MAX_MONTHLY_USD), (self.run_usd, MAX_RUN_USD)):
             if not math.isfinite(value) or not 0 < value <= maximum:
-                raise BudgetExhausted('Recurring caps may not exceed $5/month and $2/run')
+                raise BudgetExhausted(f'Recurring caps may not exceed ${MAX_MONTHLY_USD}/month '
+                                      f'and ${MAX_RUN_USD}/run')
         if _utc(self.effective_at) < _utc(self.approved_at):
             raise BudgetExhausted('Effective timestamp precedes approval')
         return json.dumps(asdict(self), sort_keys=True)
@@ -53,6 +60,18 @@ def _schema(db: Database) -> None:
             authorization_id TEXT NOT NULL UNIQUE,
             config_json TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS openrouter_authorization_supersessions (
+            seq INTEGER PRIMARY KEY AUTOINCREMENT,
+            authorization_id TEXT NOT NULL UNIQUE,
+            previous_id TEXT NOT NULL,
+            config_json TEXT NOT NULL
+        );
+        CREATE TRIGGER IF NOT EXISTS openrouter_supersession_no_update
+        BEFORE UPDATE ON openrouter_authorization_supersessions BEGIN
+            SELECT RAISE(ABORT, 'authorization supersession is immutable'); END;
+        CREATE TRIGGER IF NOT EXISTS openrouter_supersession_no_delete
+        BEFORE DELETE ON openrouter_authorization_supersessions BEGIN
+            SELECT RAISE(ABORT, 'authorization supersession is immutable'); END;
         CREATE TABLE IF NOT EXISTS openrouter_claim_authorizations (
             claim_id INTEGER PRIMARY KEY,
             authorization_id TEXT NOT NULL,
@@ -77,6 +96,59 @@ def _schema(db: Database) -> None:
         db.conn.execute('''INSERT OR IGNORE INTO openrouter_claim_authorizations
             SELECT id, 'legacy-one-off', COALESCE(strftime('%Y-%m', reserved_at), 'unknown')
             FROM openrouter_budget_ledger''')
+
+
+def active_authorization(db: Database) -> tuple[str, str] | None:
+    """(authorization_id, config_json) of the one policy that may authorize claims."""
+    _schema(db)
+    return _active(db.conn)
+
+
+def _active(conn) -> tuple[str, str] | None:
+    # No schema work here: callers may hold an open transaction.
+    row = conn.execute('SELECT authorization_id, config_json FROM '
+                          'openrouter_authorization_supersessions ORDER BY seq DESC LIMIT 1').fetchone()
+    if row is None:
+        row = conn.execute('SELECT authorization_id, config_json FROM '
+                              'openrouter_recurring_authorization').fetchone()
+    return tuple(row) if row else None
+
+
+def supersede_authorization(db: Database, authorization: RecurringAuthorization, *,
+                            previous_id: str) -> None:
+    """Append a new policy that replaces the active one, which must be named.
+
+    The original and every earlier policy stay on record; claims keep the
+    authorization they were made under. Monthly capacity is shared by all
+    recurring policies, so superseding mid-month never adds spend for that month.
+    Repeating the exact same supersession is a no-op.
+    """
+    config = authorization.serialized()
+    _schema(db)
+    try:
+        db.conn.execute('BEGIN IMMEDIATE')
+        existing = db.conn.execute('SELECT previous_id, config_json FROM openrouter_authorization_supersessions '
+                                   'WHERE authorization_id=?', (authorization.authorization_id,)).fetchone()
+        if existing:
+            if tuple(existing) != (previous_id, config):
+                raise BudgetExhausted('Authorization ID already used for a different policy')
+            db.conn.commit()
+            return
+        active = _active(db.conn)
+        if active is None:
+            raise BudgetExhausted('No recurring authorization to supersede')
+        if active[0] != previous_id:
+            raise BudgetExhausted('Supersession must name the currently active authorization')
+        if db.conn.execute('SELECT 1 FROM openrouter_recurring_authorization WHERE authorization_id=?',
+                           (authorization.authorization_id,)).fetchone():
+            raise BudgetExhausted('Authorization ID already used')
+        db.conn.execute('INSERT INTO openrouter_authorization_supersessions '
+                        '(authorization_id, previous_id, config_json) VALUES (?, ?, ?)',
+                        (authorization.authorization_id, previous_id, config))
+        db.conn.commit()
+    except Exception:
+        db.conn.rollback()
+        raise
 
 
 def approve_authorization(db: Database, authorization: RecurringAuthorization) -> None:
@@ -121,8 +193,8 @@ class PeriodBudget(OpenRouterBudget):
 
     def _matching_authority(self) -> None:
         config = self.authorization.serialized()
-        row = self.conn.execute('SELECT config_json FROM openrouter_recurring_authorization').fetchone()
-        if not self.enabled or row is None or row[0] != config:
+        active = _active(self.conn)
+        if not self.enabled or active is None or active != (self.authorization.authorization_id, config):
             raise BudgetExhausted('Recurring inference disabled: explicit matching authorization required')
 
     def _check_capacity(self, reserved: float, now: str) -> None:
@@ -139,7 +211,7 @@ class PeriodBudget(OpenRouterBudget):
         monthly, run = self.conn.execute('''SELECT
             COALESCE(SUM(CASE WHEN l.status IN ('reserved','uncertain','accounting_breach')
                 THEN l.reserved_usd
-                WHEN a.authorization_id=? AND a.utc_month=?
+                WHEN a.authorization_id!='legacy-one-off' AND a.utc_month=?
                 THEN COALESCE(l.actual_usd,l.reserved_usd) ELSE 0 END),0),
             COALESCE(SUM(CASE WHEN l.run_id=? THEN
                 CASE WHEN l.status='completed' THEN COALESCE(l.actual_usd,l.reserved_usd)
@@ -147,7 +219,7 @@ class PeriodBudget(OpenRouterBudget):
             FROM openrouter_budget_ledger l
             LEFT JOIN openrouter_claim_authorizations a ON a.claim_id=l.id
             WHERE l.status IN ('reserved','uncertain','completed','accounting_breach')''',
-            (self.authorization.authorization_id, self._claim_month, self.run_id)).fetchone()
+            (self._claim_month, self.run_id)).fetchone()
         if monthly + reserved > self.authorization.monthly_usd:
             raise BudgetExhausted('Recurring UTC monthly budget exhausted (including unresolved holds)')
         if run + reserved > self.authorization.run_usd:
