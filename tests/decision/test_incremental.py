@@ -376,3 +376,27 @@ def test_failed_unchanged_input_is_retried_weekly(tmp_db, sample_repo):
     tmp_db.conn.execute("UPDATE evidence_classifications SET status='abstained'")
     tmp_db.conn.commit()
     assert p.plan(sample_repo, source).action == PlanAction.REUSE
+
+
+def test_metadata_merge_carries_forks_and_removed_repositories(tmp_db, tmp_path, sample_repo):
+    stamp = '2026-11-15T00:00:00+00:00'
+    gone = replace(sample_repo, html_url='https://github.com/gov-org/gone', name='gone')
+    stale_fork = replace(sample_repo, html_url='https://github.com/gov-org/old-fork', name='old-fork', fork=True)
+    tmp_db.save_repositories([gone, stale_fork])
+    tmp_db.conn.execute('UPDATE repositories SET current=1, last_scraped=?', (stamp,))
+    tmp_db.conn.commit()
+
+    public = Database(str(tmp_path / 'public.db'))
+    new_fork = replace(sample_repo, html_url='https://github.com/gov-org/new-fork', name='new-fork', fork=True)
+    public.save_repositories([gone, replace(stale_fork, stars=777), new_fork])
+    # The scrape no longer saw `gone`: it is marked removed but not re-scraped.
+    public.conn.execute('UPDATE repositories SET current=1, last_scraped=?', ('2026-11-22T00:00:00+00:00',))
+    public.conn.execute('UPDATE repositories SET current=0, last_scraped=? WHERE html_url=?', (stamp, gone.html_url))
+    public.conn.commit()
+
+    merge_public_metadata(tmp_db, public.db_path)
+    rows = dict(tmp_db.conn.execute('SELECT html_url, current FROM repositories').fetchall())
+    assert rows[gone.html_url] == 0
+    assert rows[new_fork.html_url] == 1
+    assert tmp_db.conn.execute('SELECT stars FROM repositories WHERE html_url=?',
+                               (stale_fork.html_url,)).fetchone()[0] == 777
