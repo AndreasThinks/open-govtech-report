@@ -179,3 +179,33 @@ def test_restart_from_disk_retains_claim_assignment_and_duplicate_guard(tmp_path
         claim(restarted, 'replacement', .01)
     assert restored.conn.execute('SELECT COUNT(*) FROM openrouter_claim_authorizations').fetchone()[0] == 1
     restored.close()
+
+
+def test_supersession_replaces_active_policy_and_shares_monthly_capacity(tmp_db):
+    from govtech_scraper.decision.period_budget import active_authorization, supersede_authorization
+    approve_authorization(tmp_db, AUTH)
+    b = budget(tmp_db)
+    b.complete(claim(b, 'a', 1.5).id, {'total_cost': 1.5})
+    bigger = RecurringAuthorization('raised', 50.0, 20.0, '2026-10-31T00:00:00+00:00', '2026-10-31T00:00:00+00:00')
+    with pytest.raises(BudgetExhausted):
+        supersede_authorization(tmp_db, bigger, previous_id='not-active')
+    with pytest.raises(BudgetExhausted):
+        supersede_authorization(tmp_db, replace(bigger, monthly_usd=51), previous_id='ongoing')
+    supersede_authorization(tmp_db, bigger, previous_id='ongoing')
+    supersede_authorization(tmp_db, bigger, previous_id='ongoing')  # exact replay is a no-op
+    assert active_authorization(tmp_db)[0] == 'raised'
+    # The original policy no longer authorizes anything and cannot be re-approved.
+    with pytest.raises(BudgetExhausted):
+        budget(tmp_db)
+    with pytest.raises(BudgetExhausted):
+        supersede_authorization(tmp_db, AUTH, previous_id='raised')
+    # Spend made under the old policy this month counts against the new monthly cap.
+    raised = budget(tmp_db, authorization=bigger)
+    raised.complete(claim(raised, 'b', 18).id, {'total_cost': 18})
+    later = budget(tmp_db, 'revision2', authorization=bigger)
+    later.complete(claim(later, 'c', 20).id, {'total_cost': 20})
+    with pytest.raises(BudgetExhausted):
+        claim(budget(tmp_db, 'revision3', authorization=bigger), 'd', 11)
+    claim(budget(tmp_db, 'revision3', authorization=bigger), 'e', 10)
+    with pytest.raises(Exception):
+        tmp_db.conn.execute('DELETE FROM openrouter_authorization_supersessions')

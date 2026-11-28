@@ -28,7 +28,8 @@ from .decision.evidence import (EvidenceClassifier, EvidenceStore, OpenRouterCli
     MODEL_PRICES_USD_PER_TOKEN, DEFAULT_PROMPT_VERSION, build_graphql_readme_query,
     decode_graphql_readmes, source_from_repo)
 from .decision.incremental import IncrementalPlanner, PlanAction, classify_incremental, merge_public_metadata
-from .decision.period_budget import RecurringAuthorization, PeriodBudget, approve_authorization
+from .decision.period_budget import (RecurringAuthorization, PeriodBudget, active_authorization,
+    approve_authorization, supersede_authorization)
 from .decision.source_worker import AioHttpGraphQLTransport
 from .decision.store import row_to_repository
 from .decision.taxonomy import load_taxonomy
@@ -268,11 +269,10 @@ class Worker:
                     if not inference_enabled or not authorization_id:
                         raise ValueError('Classify requires explicit inference enable and authorization ID')
                     self.volume_check(self.state.directory)
-                    row = db.conn.execute('SELECT config_json FROM openrouter_recurring_authorization WHERE authorization_id=?',
-                                          (authorization_id,)).fetchone()
-                    if not row:
-                        raise ValueError('Matching persisted authorization required')
-                    authorization = RecurringAuthorization(**json.loads(row[0]))
+                    active = active_authorization(db)
+                    if not active or active[0] != authorization_id:
+                        raise ValueError('Matching active persisted authorization required')
+                    authorization = RecurringAuthorization(**json.loads(active[1]))
                     if self.state.get(db, 'inference_disabled', True):
                         raise ValueError('Restored state inference-disabled pending operator recovery')
                     if self.client is None and self.client_factory is not None:
@@ -330,10 +330,10 @@ class Worker:
                 month = datetime.now(UTC).strftime('%Y-%m')
                 monthly, spent = db.conn.execute('''SELECT
                     COALESCE(SUM(CASE WHEN l.status!='completed' THEN l.reserved_usd
-                      WHEN a.authorization_id=? AND a.utc_month=? THEN COALESCE(l.actual_usd,l.reserved_usd) ELSE 0 END),0),
+                      WHEN a.authorization_id!='legacy-one-off' AND a.utc_month=? THEN COALESCE(l.actual_usd,l.reserved_usd) ELSE 0 END),0),
                     COALESCE(SUM(CASE WHEN l.run_id=? THEN COALESCE(l.actual_usd,l.reserved_usd) ELSE 0 END),0)
                     FROM openrouter_budget_ledger l LEFT JOIN openrouter_claim_authorizations a ON a.claim_id=l.id''',
-                    (authorization_id, month, budget.run_id)).fetchone()
+                    (month, budget.run_id)).fetchone()
                 total = db.conn.execute('SELECT COALESCE(SUM(COALESCE(actual_usd,reserved_usd)),0) FROM openrouter_budget_ledger').fetchone()[0]
                 status.update(month_actual_plus_holds_usd=monthly, increment_spend_usd=spent,
                               run_spend_usd=total-initial_spend)
@@ -461,7 +461,10 @@ class Worker:
 
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
-    result.add_argument('--mode', choices=['dry-run','classify','bootstrap-only','restore-only','approve-recurring','retention'], default='dry-run')
+    result.add_argument('--mode', choices=['dry-run','classify','bootstrap-only','restore-only','approve-recurring',
+                                           'supersede-recurring','retention'], default='dry-run')
+    result.add_argument('--previous-authorization-id',
+                        help='supersede-recurring: the currently active authorization being replaced')
     result.add_argument('--data-dir', default='/data')
     result.add_argument('--publish', action='store_true')
     result.add_argument('--rollout', action='store_true')
@@ -503,7 +506,7 @@ def execute(args):
     def download(**kwargs):
         return hf_hub_download(token=token, **kwargs)
     state = PrivateState(HubTransport(api=api, download=download), args.data_dir)
-    if args.mode in ('bootstrap-only', 'restore-only', 'approve-recurring'):
+    if args.mode in ('bootstrap-only', 'restore-only', 'approve-recurring', 'supersede-recurring'):
         if args.publish or args.rollout:
             raise ValueError('Administrative modes cannot publish or infer')
         with state.lock():
@@ -512,10 +515,16 @@ def execute(args):
             else:
                 if None in (args.authorization_id, args.monthly_usd, args.increment_usd, args.approved_at, args.effective_at):
                     raise ValueError('Approval requires explicit ID, both caps and aware timestamps')
+                if args.mode == 'supersede-recurring' and not args.previous_authorization_id:
+                    raise ValueError('Supersession requires the active --previous-authorization-id')
                 db = state.open_normal()
                 try:
-                    approve_authorization(db, RecurringAuthorization(args.authorization_id, args.monthly_usd,
-                        args.increment_usd, args.approved_at, args.effective_at))
+                    authorization = RecurringAuthorization(args.authorization_id, args.monthly_usd,
+                        args.increment_usd, args.approved_at, args.effective_at)
+                    if args.mode == 'supersede-recurring':
+                        supersede_authorization(db, authorization, previous_id=args.previous_authorization_id)
+                    else:
+                        approve_authorization(db, authorization)
                     state.checkpoint(db)
                 finally:
                     db.close()

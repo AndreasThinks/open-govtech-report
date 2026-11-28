@@ -205,11 +205,15 @@ def merge_public_metadata(db: Database, verified_public_path: str | Path) -> Non
                 cols = [c for c in cols if c in available]
                 names = ','.join(cols)
                 updates = ','.join(f'{c}=excluded.{c}' for c in cols if c not in keys)
-                where = ' WHERE fork=0' if table == 'repositories' else ''
-                for row in public.execute(f'SELECT {names} FROM {table}{where}'):
+                # Forks are published metadata too, so they are merged even though
+                # classification skips them. A scrape marks a vanished repository
+                # current=0 without re-scraping it, so its last_scraped is unchanged;
+                # an equal stamp must still carry that state across.
+                newer = '>=' if table == 'repositories' else '>'
+                for row in public.execute(f'SELECT {names} FROM {table}'):
                     db.conn.execute(f'''INSERT INTO {table} ({names}) VALUES ({','.join('?' for _ in cols)})
                         ON CONFLICT({','.join(keys)}) DO UPDATE SET {updates}
-                        WHERE julianday(excluded.{stamp}) > COALESCE(julianday({table}.{stamp}), -1)''', tuple(row))
+                        WHERE julianday(excluded.{stamp}) {newer} COALESCE(julianday({table}.{stamp}), -1)''', tuple(row))
             for table in ('repository_snapshots',):
                 if table not in tables:
                     continue
