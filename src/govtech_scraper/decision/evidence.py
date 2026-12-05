@@ -136,6 +136,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_openrouter_budget_active_request
     ON openrouter_budget_ledger(request_hash)
     WHERE status IN ('reserved', 'uncertain', 'accounting_breach');
 
+-- Refusal receipts (HTTP 401/402/403) of claims settled at $0 by release_refused_claims.
+CREATE TABLE IF NOT EXISTS openrouter_refused_receipts (
+    claim_id INTEGER PRIMARY KEY,
+    request_hash TEXT NOT NULL,
+    http_status INTEGER,
+    response_json TEXT NOT NULL,
+    usage_json TEXT,
+    source_url TEXT,
+    received_at TEXT,
+    released_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS openrouter_budget_config (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
@@ -195,6 +207,14 @@ class AccountingBreach(BudgetExhausted):
 
 class UnreconciledBilling(BudgetExhausted):
     """Raised for one request whose billing is pending; other requests may continue."""
+
+
+class ProviderRefused(UnreconciledBilling):
+    """OpenRouter refused the account or key (HTTP 401/402/403).
+
+    Every later request in the run would be refused the same way and leave another
+    uncertain claim that quarantines its repository, so the whole run must stop.
+    """
 
 
 class PendingRequest(UnreconciledBilling):
@@ -360,6 +380,7 @@ class EvidenceRunSummary:
     skipped_unchanged: int = 0
     skipped_empty: int = 0
     stopped_early: str | None = None
+    provider_refused: str | None = None
     errors: list[str] = field(default_factory=list)
 
 
@@ -773,6 +794,7 @@ class OpenRouterBudget:
                 """SELECT status FROM openrouter_budget_ledger
                    WHERE request_hash=? AND status IN
                          ('reserved', 'uncertain', 'completed', 'accounting_breach')
+                   AND id NOT IN (SELECT claim_id FROM openrouter_refused_receipts)
                    LIMIT 1""",
                 (request_hash,),
             ).fetchone()
@@ -999,6 +1021,52 @@ class OpenRouterBudget:
         if not math.isfinite(base) or base < 0:
             raise PricingError("OpenRouter reservation cost is not finite")
         return base
+
+
+REFUSED_HTTP_STATUSES = (401, 402, 403)
+
+
+def release_refused_claims(conn: sqlite3.Connection) -> int:
+    """Settle recurring claims that OpenRouter refused before inference at $0.
+
+    A 401/402/403 refusal (bad key, no credit, forbidden) is never billed, but it was
+    held as 'uncertain', which quarantines the repository and keeps its reservation
+    counted against the monthly cap. Only claims with an exact refusal receipt, a
+    source binding and a non-legacy authorization are released. The receipt moves to
+    an archive table so the same request can be posted again; the binding stays.
+    """
+    rows = conn.execute(f"""SELECT l.id, l.request_hash, r.response_json, r.usage_json
+        FROM openrouter_budget_ledger l
+        JOIN openrouter_response_receipts r ON r.request_hash=l.request_hash AND r.claim_id=l.id
+        JOIN openrouter_pending_bindings b ON b.request_hash=l.request_hash
+        JOIN openrouter_claim_authorizations a ON a.claim_id=l.id
+        WHERE l.status='uncertain' AND l.actual_usd IS NULL
+        AND a.authorization_id!='legacy-one-off'
+        AND r.http_status IN ({",".join("?" * len(REFUSED_HTTP_STATUSES))})""",
+        REFUSED_HTTP_STATUSES).fetchall()
+    released = 0
+    now = datetime.now(UTC).isoformat()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        for claim_id, request_hash, response_json, usage_json in rows:
+            response = json.loads(response_json)
+            if _usage_cost(json.loads(usage_json or "{}")) is not None or not response.get("error"):
+                continue
+            conn.execute("""INSERT INTO openrouter_refused_receipts
+                SELECT claim_id, request_hash, http_status, response_json, usage_json, source_url,
+                       received_at, ? FROM openrouter_response_receipts WHERE request_hash=?""",
+                (now, request_hash))
+            conn.execute("DELETE FROM openrouter_response_receipts WHERE request_hash=?", (request_hash,))
+            conn.execute("""UPDATE openrouter_budget_ledger
+                SET status='completed', actual_usd=0, usage_json=?, completed_at=?
+                WHERE id=? AND status='uncertain'""",
+                (json.dumps({"cost": 0, "released": "provider refused before inference"}), now, claim_id))
+            released += 1
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    return released
 
 
 class JsonTransport(Protocol):
@@ -1420,6 +1488,8 @@ class EvidenceClassifier:
             )
             if _usage_cost(e.usage) is None:
                 self.budget.mark_uncertain(claim.id, str(e))
+                if e.kind == "auth_or_credit_failure":
+                    raise ProviderRefused(str(e)) from e
                 raise UnreconciledBilling(str(e)) from e
             self.budget.complete(claim.id, e.usage)
             raise ValidationError(str(e)) from e
@@ -1718,6 +1788,13 @@ async def classify_inputs(
             )
             async with lock:
                 summary.scored += 1
+        except ProviderRefused as e:
+            async with lock:
+                summary.pending += 1
+                summary.errors.append(f"{source.html_url}: {e}")
+                if summary.provider_refused is None:
+                    summary.provider_refused = str(e)
+            stop.set()
         except (PendingRequest, UnreconciledBilling) as e:
             async with lock:
                 summary.pending += 1

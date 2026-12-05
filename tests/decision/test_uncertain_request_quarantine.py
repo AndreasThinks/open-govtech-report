@@ -146,3 +146,39 @@ def test_existing_reserved_same_hash_returns_pending_record(tmp_db):
     )
     assert isinstance(pending, PendingRequest)
     assert pending.claim_id == claim.id
+
+
+class RefusingClient:
+    """OpenRouter's reply to a deleted key or account: HTTP 401 'User not found.'"""
+
+    def __init__(self):
+        self.calls = 0
+
+    async def classify(self, messages, *, response_schema, max_output_tokens):
+        from govtech_scraper.decision.evidence import ProviderResponseError
+
+        self.calls += 1
+        raise ProviderResponseError(
+            "OpenRouter refused the request (HTTP 401); no fallback enabled",
+            kind="auth_or_credit_failure",
+            usage={},
+            response={"_http_status": 401, "error": {"code": 401, "message": "User not found."}},
+        )
+
+
+async def test_refused_key_stops_run_at_first_request(tmp_db, sample_repos):
+    # Oct 23 - Dec 4, 2026: every request got 401, each left an uncertain claim
+    # that quarantined its repo, and the nightly job still reported success.
+    taxonomy = load_taxonomy()
+    budget = OpenRouterBudget(tmp_db, ceiling_usd=1.0, run_id="seed")
+    client = RefusingClient()
+    classifier = EvidenceClassifier(client=client, budget=budget, model=DEFAULT_MODEL, taxonomy=taxonomy)
+    sources = [source_from_repo(repo, readme="GOV.UK Notify - sending emails and SMS")
+               for repo in sample_repos[:3]]
+
+    summary = await classify_inputs(tmp_db, classifier, sources, concurrency=1)
+
+    assert client.calls == 1
+    assert summary.pending == 1 and summary.scored == 0 and summary.failed == 0
+    assert "HTTP 401" in summary.provider_refused
+    assert summary.stopped_early is None

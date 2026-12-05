@@ -25,6 +25,7 @@ from .cloud_retention import MAX_KEEP, record_completed, retain, run_retention
 from .cloud_state import HubTransport, PrivateState
 from .db import CLASSIFIABLE
 from .decision.evidence import (EvidenceClassifier, EvidenceStore, OpenRouterClient,
+                                 release_refused_claims,
     MODEL_PRICES_USD_PER_TOKEN, DEFAULT_PROMPT_VERSION, build_graphql_readme_query,
     decode_graphql_readmes, source_from_repo)
 from .decision.incremental import IncrementalPlanner, PlanAction, classify_incremental, merge_public_metadata
@@ -60,6 +61,10 @@ def metadata_identity(path):
             for row in conn.execute(f'SELECT {names} FROM {table} ORDER BY {names}'):
                 digest.update(json.dumps(row, separators=(',', ':')).encode())
     return digest.hexdigest()
+
+
+class ProviderRefusedRun(RuntimeError):
+    """OpenRouter refused the key or account; the run stopped at the first refusal."""
 
 
 class PublicHub:
@@ -277,6 +282,10 @@ class Worker:
                         raise ValueError('Restored state inference-disabled pending operator recovery')
                     if self.client is None and self.client_factory is not None:
                         self.client = self.client_factory()
+                    # Refusals are unbilled; release them so their repos leave quarantine.
+                    status['released_refused'] = release_refused_claims(db.conn)
+                    # Released holds are not this run's spend.
+                    initial_spend = db.conn.execute('SELECT COALESCE(SUM(COALESCE(actual_usd,reserved_usd)),0) FROM openrouter_budget_ledger').fetchone()[0]
                 parent = self.merge(db)
                 planner = IncrementalPlanner(db, model=MODEL, prompt_version=DEFAULT_PROMPT_VERSION, taxonomy=load_taxonomy())
                 repos = [row_to_repository(row) for row in db.conn.execute(
@@ -321,6 +330,10 @@ class Worker:
                                                    timeout=max(.001, paid_deadline-self.clock()))
                     status.update(classified=result.scored, failed=result.failed,
                                   budget_exhausted=bool(result.stopped_early))
+                    if result.provider_refused:
+                        # Fail loudly: from Oct 23 to Dec 4, 2026 every refused call was
+                        # recorded as pending and the nightly job still exited 0.
+                        raise ProviderRefusedRun(result.provider_refused)
                     for repo in queue:
                         row = db.conn.execute('SELECT status FROM evidence_classifications WHERE html_url=? AND model=?',
                                               (repo.html_url, MODEL)).fetchone()
