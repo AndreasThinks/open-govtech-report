@@ -202,6 +202,17 @@ class RailwayClient:
                         'replace': False, 'skipDeploys': skip_deploys}})
 
 
+    def redeploy(self):
+        """Ask Railway to rebuild the service's latest deployment with current variables."""
+        self.call('''mutation($environmentId:String!,$serviceId:String!){
+          serviceInstanceRedeploy(environmentId:$environmentId,serviceId:$serviceId)
+        }''', {'environmentId': self.config.environment_id, 'serviceId': self.config.service_id})
+
+
+# Railway deployment states that will never become healthy without a new deploy.
+FAILED_DEPLOYMENT = ('FAILED', 'CRASHED')
+
+
 def _complete_connection_nodes(connection):
     if (not isinstance(connection, dict)
             or not isinstance(connection.get('pageInfo'), dict)
@@ -290,9 +301,26 @@ def rollout_railway(receipt, api, client, *, fetch=read_public, attempts=30, sle
             raise RuntimeError('Railway variable drift')
         state['phase'] = 'deploying'
         _checked_write(client, {DB_KEY: pin, INTENT_KEY: _encode(state)}, skip_deploys=False)
+    redeployed = False
     for attempt in range(attempts):
         try:
             variables, deployment, deployed_code = client.inspect()
+            # A transient boot failure (e.g. slow snapshot download past Railway's
+            # healthcheck window) leaves the pinned deployment FAILED, and polling
+            # alone would block every later run. Redeploy once per call, never
+            # resending: an ambiguous response is resolved by the next inspect.
+            if (state['phase'] == 'deploying' and not redeployed
+                    and deployment.get('status') in FAILED_DEPLOYMENT
+                    and deployment['id'] != state['previous_deployment_id']
+                    and variables.get(DB_KEY) == pin
+                    and variables.get(INTENT_KEY) == _encode(state)
+                    and _fingerprint(variables) == fingerprint and deployed_code == code):
+                redeployed = True
+                try:
+                    client.redeploy()
+                except RuntimeError:
+                    pass
+                raise RuntimeError('Railway deployment failed; redeploy requested')
             if (variables.get(DB_KEY) != pin or variables.get(INTENT_KEY) != _encode(state)
                     or _fingerprint(variables) != fingerprint or deployed_code != code
                     or (state['phase'] == 'verified'

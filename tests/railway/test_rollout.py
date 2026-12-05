@@ -39,6 +39,8 @@ class Transport:
             'volumeInstances': connection({'serviceId': 'worker',
                 'environmentId': 'environment', 'mountPath': '/data'})})}
         self.writes = []
+        self.redeploys = []
+        self.redeploy_outcome = 'SUCCESS'
         self.ambiguous = False
         self.drop = False
         self.requests = []
@@ -58,6 +60,13 @@ class Transport:
             assert query == 'query { projectToken { projectId environmentId } }'
             assert args == {}
             data = {'projectToken': self.scope}
+        elif 'serviceInstanceRedeploy' in query:
+            assert args == {'environmentId': 'environment', 'serviceId': 'web'}
+            self.redeploys.append(args)
+            self.instance['latestDeployment'] = {
+                'id': f'redeploy-{len(self.redeploys)}', 'status': self.redeploy_outcome,
+                'meta': copy.deepcopy(self.instance['latestDeployment']['meta'])}
+            data = {'serviceInstanceRedeploy': True}
         elif 'mutation' in query:
             change = args['input']
             assert change['replace'] is False
@@ -221,6 +230,48 @@ def test_bounded_failure(setup, bad):
         rr.rollout_railway(receipt, hub, client, fetch=wrong, attempts=2, sleep=sleeps.append)
     assert sleeps == [10]
     assert len(t.writes) == 2
+
+
+def _failed_new_deployment(t):
+    t.instance['latestDeployment']['status'] = 'FAILED'
+
+
+def test_failed_deploy_is_redeployed_once_and_verified(setup):
+    # 2026-12-04: the pinned web deploy never passed Railway's healthcheck, so
+    # every later worker run polled a FAILED deployment until it gave up.
+    hub, receipt, t, client, fetch, _ = setup
+    with pytest.raises(RuntimeError):
+        rr.rollout_railway(receipt, hub, client, fetch=lambda _: {}, attempts=1)
+    _failed_new_deployment(t)
+    sleeps = []
+    result = rr.rollout_railway(receipt, hub, client, fetch=fetch, attempts=3, sleep=sleeps.append)
+    assert result['verified'] is True and result['deployment_id'] == 'redeploy-1'
+    assert len(t.redeploys) == 1 and sleeps == [10]
+    assert json.loads(t.variables[rr.INTENT_KEY])['phase'] == 'verified'
+
+
+def test_redeploy_is_bounded_per_call(setup):
+    hub, receipt, t, client, fetch, _ = setup
+    with pytest.raises(RuntimeError):
+        rr.rollout_railway(receipt, hub, client, fetch=lambda _: {}, attempts=1)
+    _failed_new_deployment(t)
+    t.redeploy_outcome = 'FAILED'
+    with pytest.raises(RuntimeError, match='bounded wait'):
+        rr.rollout_railway(receipt, hub, client, fetch=fetch, attempts=4, sleep=lambda _: None)
+    assert len(t.redeploys) == 1
+    writes = len(t.writes)
+    with pytest.raises(RuntimeError, match='bounded wait'):
+        rr.rollout_railway(receipt, hub, client, fetch=fetch, attempts=2, sleep=lambda _: None)
+    assert len(t.redeploys) == 2 and len(t.writes) == writes
+
+
+def test_previous_or_drifted_failed_deployment_is_not_redeployed(setup):
+    hub, receipt, t, client, fetch, _ = setup
+    t.instance['latestDeployment']['status'] = 'FAILED'
+    t.drop = True  # pin never lands, so the FAILED deployment is not ours
+    with pytest.raises(RuntimeError):
+        rr.rollout_railway(receipt, hub, client, fetch=fetch, attempts=2, sleep=lambda _: None)
+    assert t.redeploys == []
 
 
 def test_railway_success_cannot_certify_canonical(setup):
