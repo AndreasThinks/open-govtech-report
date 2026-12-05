@@ -297,6 +297,36 @@ async def test_runnable_transport_adapters_and_no_prefix_starvation(running_work
     db.close()
 
 
+async def test_refused_openrouter_key_fails_the_run_loudly(running_worker):
+    from govtech_scraper.cloud_worker import TargetedSources, PriceLookup, ProviderRefusedRun
+    from govtech_scraper.decision.source_worker import GraphQLResponse
+    from govtech_scraper.decision.evidence import OpenRouterClient
+    worker, api = running_worker
+    class GitHub:
+        async def post_graphql(self, query, **kwargs):
+            return GraphQLResponse(200, {'data': {f'r{i}': {'isPrivate': False,
+                'md': {'text': 'A public component.', 'oid': 'sha'}} for i in range(3)}})
+    class Provider:
+        calls = 0
+        async def post_json(self, url, *, payload, **kwargs):
+            self.calls += 1
+            return {'_http_status': 401, 'error': {'code': 401, 'message': 'User not found.'}}
+    provider = Provider()
+    async def prices():
+        return {'data': [{'id': 'openai/gpt-6-luna', 'pricing': {'prompt': '0.0000001', 'completion': '0.0000005'}}]}
+    worker.sources = TargetedSources('fake', transport=GitHub())
+    worker.prices = PriceLookup(transport=prices)
+    worker.client = OpenRouterClient(api_key='fake', model='openai/gpt-6-luna', transport=provider)
+    with pytest.raises(ProviderRefusedRun, match='HTTP 401'):
+        await worker.run(mode='classify', inference_enabled=True, authorization_id='approved', limit=3, source_limit=3)
+    assert provider.calls == 1
+    db = worker.state.open_normal()
+    status = json.loads(db.conn.execute("SELECT value FROM openrouter_worker_state WHERE key='terminal_status'").fetchone()[0])
+    assert status['phase'] == 'failed'
+    assert status['reason'] == 'ProviderRefusedRun: OpenRouter refused the request (HTTP 401); no fallback enabled'
+    db.close()
+
+
 async def test_rejected_paid_gate_has_no_remote_writes(running_worker):
     worker, api = running_worker
     writes = api.writes

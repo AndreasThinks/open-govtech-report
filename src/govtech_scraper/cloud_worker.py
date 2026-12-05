@@ -62,6 +62,10 @@ def metadata_identity(path):
     return digest.hexdigest()
 
 
+class ProviderRefusedRun(RuntimeError):
+    """OpenRouter refused the key or account; the run stopped at the first refusal."""
+
+
 class PublicHub:
     def __init__(self, api, download, *, bootstrap_fn=bootstrap):
         self.api, self.download, self.bootstrap_fn = api, download, bootstrap_fn
@@ -321,6 +325,10 @@ class Worker:
                                                    timeout=max(.001, paid_deadline-self.clock()))
                     status.update(classified=result.scored, failed=result.failed,
                                   budget_exhausted=bool(result.stopped_early))
+                    if result.provider_refused:
+                        # Fail loudly: from Oct 23 to Dec 4, 2026 every refused call was
+                        # recorded as pending and the nightly job still exited 0.
+                        raise ProviderRefusedRun(result.provider_refused)
                     for repo in queue:
                         row = db.conn.execute('SELECT status FROM evidence_classifications WHERE html_url=? AND model=?',
                                               (repo.html_url, MODEL)).fetchone()

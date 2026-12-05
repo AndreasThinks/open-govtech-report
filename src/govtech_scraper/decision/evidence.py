@@ -197,6 +197,14 @@ class UnreconciledBilling(BudgetExhausted):
     """Raised for one request whose billing is pending; other requests may continue."""
 
 
+class ProviderRefused(UnreconciledBilling):
+    """OpenRouter refused the account or key (HTTP 401/402/403).
+
+    Every later request in the run would be refused the same way and leave another
+    uncertain claim that quarantines its repository, so the whole run must stop.
+    """
+
+
 class PendingRequest(UnreconciledBilling):
     """An existing reserved/uncertain request that must not be posted again."""
 
@@ -360,6 +368,7 @@ class EvidenceRunSummary:
     skipped_unchanged: int = 0
     skipped_empty: int = 0
     stopped_early: str | None = None
+    provider_refused: str | None = None
     errors: list[str] = field(default_factory=list)
 
 
@@ -1420,6 +1429,8 @@ class EvidenceClassifier:
             )
             if _usage_cost(e.usage) is None:
                 self.budget.mark_uncertain(claim.id, str(e))
+                if e.kind == "auth_or_credit_failure":
+                    raise ProviderRefused(str(e)) from e
                 raise UnreconciledBilling(str(e)) from e
             self.budget.complete(claim.id, e.usage)
             raise ValidationError(str(e)) from e
@@ -1718,6 +1729,13 @@ async def classify_inputs(
             )
             async with lock:
                 summary.scored += 1
+        except ProviderRefused as e:
+            async with lock:
+                summary.pending += 1
+                summary.errors.append(f"{source.html_url}: {e}")
+                if summary.provider_refused is None:
+                    summary.provider_refused = str(e)
+            stop.set()
         except (PendingRequest, UnreconciledBilling) as e:
             async with lock:
                 summary.pending += 1

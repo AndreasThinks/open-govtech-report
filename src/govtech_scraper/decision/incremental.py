@@ -287,6 +287,7 @@ async def classify_incremental(
         setattr(result, field, getattr(result, field) + getattr(scored, field))
     result.errors.extend(scored.errors)
     result.stopped_early = scored.stopped_early
+    result.provider_refused = scored.provider_refused
     return result
 
 
