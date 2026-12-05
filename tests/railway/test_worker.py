@@ -324,6 +324,28 @@ async def test_refused_openrouter_key_fails_the_run_loudly(running_worker):
     status = json.loads(db.conn.execute("SELECT value FROM openrouter_worker_state WHERE key='terminal_status'").fetchone()[0])
     assert status['phase'] == 'failed'
     assert status['reason'] == 'ProviderRefusedRun: OpenRouter refused the request (HTTP 401); no fallback enabled'
+    assert db.conn.execute("SELECT COUNT(*) FROM openrouter_budget_ledger WHERE status='uncertain'").fetchone()[0] == 1
+    db.close()
+
+    # With a working key, the next run releases the unbilled refusal at $0 and
+    # the parked repository is classified again.
+    class Working:
+        calls = 0
+        async def post_json(self, url, *, payload, **kwargs):
+            self.calls += 1
+            return {'id': 'gen-ok', 'usage': {'cost': .0001}, 'choices': [{'finish_reason': 'stop',
+                'message': {'content': json.dumps({'domain': None, 'kind': None, 'tags': [],
+                    'abstentions': {'domain': 'insufficient evidence', 'kind': 'insufficient evidence', 'tags': []}})}}]}
+    working = Working()
+    worker.client = OpenRouterClient(api_key='fake', model='openai/gpt-6-luna', transport=working)
+    status = await worker.run(mode='classify', inference_enabled=True, authorization_id='approved', limit=3, source_limit=3)
+    assert status['released_refused'] == 1
+    assert status['classified'] == 3 and working.calls == 3 and status['quarantined'] == 0
+    db = worker.state.open_normal()
+    assert db.conn.execute("SELECT COUNT(*) FROM openrouter_budget_ledger WHERE status='uncertain'").fetchone()[0] == 0
+    assert db.conn.execute("SELECT COUNT(*) FROM openrouter_refused_receipts").fetchone()[0] == 1
+    assert db.conn.execute("SELECT actual_usd FROM openrouter_budget_ledger ORDER BY id LIMIT 1").fetchone()[0] == 0
+    assert status['run_spend_usd'] == pytest.approx(.0003)
     db.close()
 
 
