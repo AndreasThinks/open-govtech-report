@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import tempfile
 import time
 import urllib.request
@@ -70,6 +71,12 @@ def _response(opener, url, revision):
     return response
 
 
+def _log(message):
+    # Startup is otherwise silent until uvicorn binds, so a slow boot that misses
+    # Railway's healthcheck window leaves no clue where the time went.
+    print(f'railway_web bootstrap: {message}', file=sys.stderr, flush=True)
+
+
 def _timestamp(value):
     if not isinstance(value, str) or datetime.fromisoformat(value.replace('Z', '+00:00')).tzinfo is None:
         raise ValueError('Invalid timestamp')
@@ -113,6 +120,8 @@ def bootstrap(url: str, target: Path, *, opener=None,
         raise ValueError('Malformed publication manifest') from None
     if size > max_bytes:
         raise ValueError('Snapshot exceeds configured maximum')
+    started = time.monotonic()
+    _log(f'manifest verified for {revision}; downloading {size} bytes')
     target.parent.mkdir(parents=True, exist_ok=True)
     if shutil.disk_usage(target.parent).free < size + DISK_RESERVE_BYTES:
         raise ValueError('Insufficient free space for snapshot plus 256 MiB reserve')
@@ -139,6 +148,7 @@ def bootstrap(url: str, target: Path, *, opener=None,
             os.fsync(out.fileno())
         if count != size or checksum.hexdigest() != digest:
             raise ValueError('Snapshot checksum or byte count mismatch')
+        _log(f'download verified after {time.monotonic() - started:.0f}s; validating database')
         with closing(connect_readonly(temp)) as conn:
             names = [r[0].lower() for r in conn.execute("SELECT name FROM sqlite_master")]
             if any(n.startswith('openrouter_') or n == 'worker_status' for n in names):
@@ -148,6 +158,7 @@ def bootstrap(url: str, target: Path, *, opener=None,
         if (counts, scraped, coverage) != (manifest['counts'], manifest['scrape_timestamp'], manifest['coverage']):
             raise ValueError('Manifest does not describe snapshot')
         os.replace(temp, target)
+        _log(f'snapshot ready after {time.monotonic() - started:.0f}s')
         return VerifiedSnapshot(target, revision, digest, manifest['publication_timestamp'], scraped, coverage)
     finally:
         if temp is not None:
