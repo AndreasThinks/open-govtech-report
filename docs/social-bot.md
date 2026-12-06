@@ -47,17 +47,21 @@ carry an idempotency key, so a retried run within the hour cannot double-post th
    with a link to the Index.
 3. Preferences > Development > **New application**. Name it "GovTech Index bot", untick all
    scopes except **`write:statuses`**, save, open it and copy **"Your access token"**.
-4. In GitHub (Settings > Secrets and variables > Actions):
+4. The site footer links to the account with `rel="me"`, so putting
+   `https://www.govtechindex.cloud` in a profile field shows it as verified (re-save the profile
+   after a change to the site so the instance checks again).
+5. In GitHub (Settings > Secrets and variables > Actions):
    - Variable `MASTODON_INSTANCE_URL` = `https://mastodon.social` (your instance)
    - Secret `MASTODON_ACCESS_TOKEN` = the token
 
 ### 2. Bluesky
 
-1. Create an account at bsky.app. Optional: use `govtechindex.cloud` as the handle by adding
-   the DNS TXT record Bluesky shows under Settings > Account > Handle.
+1. Create an account at bsky.app. The handle is `govtechindex.cloud`: the site serves the
+   account's DID at `/.well-known/atproto-did` (`BLUESKY_DID` in `api/pages.py`), so Bluesky
+   verifies it over HTTPS with no DNS record. Use "I have my own domain" > "No DNS panel".
 2. Settings > Privacy and security > **App passwords** > Add. Do not use the main password.
 3. In GitHub:
-   - Variable `BLUESKY_HANDLE` = e.g. `govtechindex.bsky.social` (no `@`)
+   - Variable `BLUESKY_HANDLE` = `govtechindex.cloud` (no `@`)
    - Secret `BLUESKY_APP_PASSWORD` = the app password
 
 ### 3. Optional: LLM novelty judge

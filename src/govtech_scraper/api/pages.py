@@ -26,6 +26,9 @@ from .queries import Catalogue
 
 SITE_URL = os.getenv("GOVTECH_SITE_URL", "https://www.govtechindex.cloud").rstrip("/")
 NAME = "Open GovTech Index"
+# The Bluesky account whose handle is this domain (govtechindex.cloud), served at
+# /.well-known/atproto-did so the handle verifies without a DNS record.
+BLUESKY_DID = os.getenv("BLUESKY_DID", "did:plc:y2ajcn2olsaozmnyjf4vmyov")
 DEFAULT_DESCRIPTION = (
     "Every public repository from government GitHub accounts, sorted into themes so you can see "
     "what is being built, what is growing, and who to learn from."
@@ -331,6 +334,10 @@ def add_site_routes(app: FastAPI, catalogue: Catalogue, insights: Insights, site
         )
 
     # ------------------------------------------------------------------ crawlers
+
+    @app.get("/.well-known/atproto-did", include_in_schema=False)
+    def atproto_did():
+        return PlainTextResponse(BLUESKY_DID)
 
     @app.get("/robots.txt", include_in_schema=False)
     def robots():
