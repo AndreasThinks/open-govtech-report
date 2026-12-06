@@ -246,3 +246,25 @@ def test_script_skips_stale_scrape(tmp_path):
     args = ["--previous", str(prev), "--current", str(cur), "--out", str(out)]
     assert _script().main(args + ["--max-age-days", "0"]) == 0
     assert "older than" in json.loads(out.read_text())["skipped"]
+
+
+@pytest.mark.parametrize("payload, expected", [
+    ({"choices": [{"message": {"content": "```json\n{\"picks\": [{\"id\": 0}]}\n```"}}]},
+     [{"id": 0}]),
+    ({"choices": [{"message": {"content": [{"type": "text", "text": "{\"picks\": []}"}]}}]},
+     []),
+    ({"choices": [{"message": {"content": "{\"picks\": [1, {\"id\": 2}]}"}}]},
+     [1, {"id": 2}]),
+])
+def test_parse_picks_handles_wrapped_replies(payload, expected):
+    assert novelty._parse_picks(payload) == expected
+
+
+@pytest.mark.parametrize("payload", [
+    {"choices": [{"message": {"content": None}, "finish_reason": "length"}]},
+    {"error": {"message": "nope"}},
+    {"choices": [{"message": {"content": "no json here"}}]},
+])
+def test_parse_picks_raises_on_unusable_replies(payload):
+    with pytest.raises((ValueError, RuntimeError)):
+        novelty._parse_picks(payload)

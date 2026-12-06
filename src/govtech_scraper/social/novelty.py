@@ -124,6 +124,24 @@ Repositories:
 {items}"""
 
 
+def _parse_picks(payload: dict) -> list:
+    """Pull the picks list out of a chat completion, however the model wrapped its JSON."""
+    if "error" in payload:
+        raise RuntimeError(f"OpenRouter error: {payload['error']}")
+    choice = (payload.get("choices") or [{}])[0]
+    content = (choice.get("message") or {}).get("content")
+    if isinstance(content, list):  # some providers return content parts
+        content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
+    if not content:
+        raise ValueError(f"empty reply (finish_reason={choice.get('finish_reason')})")
+    start, end = content.find("{"), content.rfind("}")
+    if start < 0 or end < start:
+        raise ValueError("reply has no JSON object")
+    parsed = json.loads(content[start: end + 1])
+    picks = parsed.get("picks", []) if isinstance(parsed, dict) else []
+    return picks if isinstance(picks, list) else []
+
+
 def judge(candidates: list[Spotlight], k: int, *, api_key: str, model: str = DEFAULT_MODEL,
           timeout: int = 60) -> list[Spotlight]:
     items = "\n".join(
@@ -141,9 +159,9 @@ def judge(candidates: list[Spotlight], k: int, *, api_key: str, model: str = DEF
     body = json.dumps({
         "model": model,
         "messages": [{"role": "user", "content": JUDGE_PROMPT.format(k=k, items=items)}],
-        "response_format": {"type": "json_object"},
         "temperature": 0.2,
-        "max_tokens": 800,
+        # Room for models that think before answering; reasoning tokens count against this.
+        "max_tokens": 4000,
     }).encode()
     request = urllib.request.Request(
         OPENROUTER_URL,
@@ -153,11 +171,11 @@ def judge(candidates: list[Spotlight], k: int, *, api_key: str, model: str = DEF
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         payload = json.loads(response.read())
-    text = payload["choices"][0]["message"]["content"]
-    text = text[text.find("{"): text.rfind("}") + 1]
-    picks = json.loads(text).get("picks", [])
+    picks = _parse_picks(payload)
     out: list[Spotlight] = []
     for pick in picks:
+        if not isinstance(pick, dict):
+            continue
         idx = pick.get("id")
         summary = " ".join(str(pick.get("summary", "")).split())[:140]
         valid = isinstance(idx, int) and 0 <= idx < len(candidates) and summary
@@ -178,5 +196,6 @@ def pick_spotlights(changes: Changes, k: int = 3, *, use_llm: bool = True) -> li
             return judge(candidates, k, api_key=api_key,
                          model=os.getenv("SOCIAL_LLM_MODEL", DEFAULT_MODEL))
         except Exception as exc:  # noqa: BLE001 - the heuristic is a safe fallback
-            logger.warning("LLM judge failed (%s); using heuristic picks", type(exc).__name__)
+            logger.warning("LLM judge failed (%s: %s); using heuristic picks",
+                           type(exc).__name__, str(exc)[:200])
     return candidates[:k]
