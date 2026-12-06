@@ -1,0 +1,10 @@
+org: Signalen
+country: NL
+account_type: org
+description: Signalen, part of Vereniging van Nederlandse Gemeenten (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://vng.nl
+- https://signalen.org
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Vereniging van
+  Nederlandse Gemeenten (https://vng.nl), 5 repositories there on 2026-12-06. Account exists and type
+  checked 2026-12-06.

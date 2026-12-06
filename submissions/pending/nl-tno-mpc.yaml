@@ -1,0 +1,11 @@
+org: TNO-MPC
+country: NL
+account_type: org
+description: TNO - MPC Lab, part of Nederlandse organisatie voor toegepast-natuurwetenschappelijk onderzoek
+  (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/zbo/zb000162
+- https://mpc.tno.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Nederlandse organisatie
+  voor toegepast-natuurwetenschappelijk onderzoek (https://identifier.overheid.nl/tooi/id/zbo/zb000162),
+  22 repositories there on 2026-12-06. Account exists and type checked 2026-12-06.

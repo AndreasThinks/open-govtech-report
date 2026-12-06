@@ -1,0 +1,11 @@
+org: meertensinstituut
+country: NL
+account_type: org
+description: Meertens Instituut, part of Koninklijke Nederlandse Akademie van Wetenschappen (Dutch public-sector
+  account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/zbo/zb000173
+- https://www.meertens.knaw.nl/
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Koninklijke Nederlandse
+  Akademie van Wetenschappen (https://identifier.overheid.nl/tooi/id/zbo/zb000173), 18 repositories there
+  on 2026-12-06. Account exists and type checked 2026-12-06.

@@ -1,0 +1,10 @@
+org: Gemeente-Delft
+country: NL
+account_type: org
+description: Gemeente Delft (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/gemeente/gm0503
+- https://www.delft.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Gemeente Delft
+  (https://identifier.overheid.nl/tooi/id/gemeente/gm0503), 4 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

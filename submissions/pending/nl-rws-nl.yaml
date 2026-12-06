@@ -1,0 +1,10 @@
+org: RWS-NL
+country: NL
+account_type: org
+description: Rijkswaterstaat (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10004
+- https://www.rijkswaterstaat.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Rijkswaterstaat
+  (https://identifier.overheid.nl/tooi/id/oorg/oorg10004), 2 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

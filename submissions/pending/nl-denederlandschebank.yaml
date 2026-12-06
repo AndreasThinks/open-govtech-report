@@ -1,0 +1,10 @@
+org: DeNederlandscheBank
+country: NL
+account_type: org
+description: De Nederlandsche Bank (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/zbo/zb000194
+- https://www.dnb.nl/
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under De Nederlandsche
+  Bank (https://identifier.overheid.nl/tooi/id/zbo/zb000194), 9 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

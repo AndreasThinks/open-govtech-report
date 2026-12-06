@@ -1,0 +1,10 @@
+org: Provincie-Zuid-Holland
+country: NL
+account_type: org
+description: Provincie Zuid-Holland (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/provincie/pv28
+- https://www.zuid-holland.nl/
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Provincie Zuid-Holland
+  (https://identifier.overheid.nl/tooi/id/provincie/pv28), 28 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

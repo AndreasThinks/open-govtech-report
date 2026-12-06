@@ -1,0 +1,10 @@
+org: rivm-syso
+country: NL
+account_type: org
+description: Rijksinstituut voor Volksgezondheid en Milieu (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10123
+- https://www.rivm.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Rijksinstituut
+  voor Volksgezondheid en Milieu (https://identifier.overheid.nl/tooi/id/oorg/oorg10123), 99 repositories
+  there on 2026-12-06. Account exists and type checked 2026-12-06.

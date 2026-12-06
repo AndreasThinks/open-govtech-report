@@ -1,0 +1,12 @@
+host: gitlab.com
+platform: gitlab
+owner: blauwe-knop
+country: NL
+account_type: org
+description: Blauwe Knop (CJIB debt-overview programme) public GitLab group
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10111
+- https://gitlab.com/blauwe-knop
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Centraal Justitieel
+  Incassobureau (https://identifier.overheid.nl/tooi/id/oorg/oorg10111), 108 repositories there on 2026-12-06.
+  Anonymous group API verified 2026-12-06.

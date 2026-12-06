@@ -1,0 +1,10 @@
+org: TweedeKamerDerStaten-Generaal
+country: NL
+account_type: org
+description: Tweede Kamer der Staten-Generaal (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10002
+- https://tweedekamer.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Tweede Kamer
+  der Staten-Generaal (https://identifier.overheid.nl/tooi/id/oorg/oorg10002), 1 repositories there on
+  2026-12-06. Account exists and type checked 2026-12-06.

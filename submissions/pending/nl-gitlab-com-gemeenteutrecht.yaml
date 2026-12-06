@@ -1,0 +1,13 @@
+host: gitlab.com
+platform: gitlab
+owner: gemeenteutrecht
+same_as_github: GemeenteUtrecht
+country: NL
+account_type: org
+description: Gemeente Utrecht public GitLab group
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/gemeente/gm0344
+- https://gitlab.com/gemeenteutrecht
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Gemeente Utrecht
+  (https://identifier.overheid.nl/tooi/id/gemeente/gm0344), 11 repositories there on 2026-12-06. Anonymous
+  group API verified 2026-12-06.

@@ -1,0 +1,10 @@
+org: OpenWebconcept
+country: NL
+account_type: org
+description: OpenWebconcept, part of Gemeente Buren (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/gemeente/gm0214
+- https://openwebconcept.nl/
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Gemeente Buren
+  (https://identifier.overheid.nl/tooi/id/gemeente/gm0214), 55 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

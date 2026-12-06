@@ -1,0 +1,10 @@
+org: Dictu
+country: NL
+account_type: org
+description: DICTU, part of Dienst ICT Uitvoering (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10113
+- https://www.dictu.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Dienst ICT Uitvoering
+  (https://identifier.overheid.nl/tooi/id/oorg/oorg10113), 2 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

@@ -1,0 +1,11 @@
+org: kadaster
+country: NL
+account_type: org
+description: Kadaster, part of Dienst voor het kadaster en de openbare registers (Dutch public-sector
+  account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/zbo/zb000195
+- https://www.kadaster.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Dienst voor het
+  kadaster en de openbare registers (https://identifier.overheid.nl/tooi/id/zbo/zb000195), 27 repositories
+  there on 2026-12-06. Account exists and type checked 2026-12-06.

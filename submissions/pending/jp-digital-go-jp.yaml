@@ -1,0 +1,9 @@
+org: digital-go-jp
+country: JP
+account_type: org
+description: Digital Agency of Japan (デジタル庁)
+evidence:
+- https://www.digital.go.jp/
+- https://www.digital.go.jp/policies/base_registry_address
+notes: Organisation profile names デジタル庁 with website digital.go.jp; its abr-geocoder README links Digital
+  Agency policy pages. Account exists and type checked 2026-12-06.

@@ -1,0 +1,9 @@
+org: SSC-ICT-Innovatie
+country: NL
+account_type: org
+description: SSC-ICT Innovatie, part of SSC-ICT (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10215
+- https://www.ssc-ict.nl/actueel/nieuws/2018/codes-ontwikkelen.aspx
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under SSC-ICT (https://identifier.overheid.nl/tooi/id/oorg/oorg10215),
+  5 repositories there on 2026-12-06. Account exists and type checked 2026-12-06.

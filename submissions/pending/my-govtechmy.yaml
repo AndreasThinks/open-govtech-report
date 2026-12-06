@@ -1,0 +1,9 @@
+org: govtechmy
+country: MY
+account_type: org
+description: GovTech Malaysia, Ministry of Digital (Unit Nukleus GovTech)
+evidence:
+- https://www.digital.gov.my
+- https://design.digital.gov.my
+notes: digital.gov.my and the Malaysian Government Design System site link to github.com/govtechmy. Account
+  exists and type checked 2026-12-06.

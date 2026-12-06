@@ -1,0 +1,9 @@
+org: wigo4it
+country: NL
+account_type: org
+description: WIGO4IT (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://www.wigo4it.nl
+- https://www.wigo4it.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under WIGO4IT (https://www.wigo4it.nl),
+  16 repositories there on 2026-12-06. Account exists and type checked 2026-12-06.

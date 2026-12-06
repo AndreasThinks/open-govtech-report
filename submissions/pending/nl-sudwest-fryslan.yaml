@@ -1,0 +1,10 @@
+org: Sudwest-Fryslan
+country: NL
+account_type: org
+description: Gemeente Súdwest-Fryslân (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/gemeente/gm1900
+- https://sudwestfryslan.nl/
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Gemeente Súdwest-Fryslân
+  (https://identifier.overheid.nl/tooi/id/gemeente/gm1900), 6 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

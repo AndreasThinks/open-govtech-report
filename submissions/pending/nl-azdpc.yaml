@@ -1,0 +1,10 @@
+org: azdpc
+country: NL
+account_type: org
+description: Dienst Publiek en Communicatie (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10115
+- https://www.rijksoverheid.nl/dpc
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Dienst Publiek
+  en Communicatie (https://identifier.overheid.nl/tooi/id/oorg/oorg10115), 1 repositories there on 2026-12-06.
+  Account exists and type checked 2026-12-06.

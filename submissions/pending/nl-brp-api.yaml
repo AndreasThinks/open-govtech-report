@@ -1,0 +1,10 @@
+org: BRP-API
+country: NL
+account_type: org
+description: RvIG, part of Binnenlandse Zaken en Koninkrijksrelaties (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/ministerie/mnre1034
+- https://www.rvig.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Binnenlandse
+  Zaken en Koninkrijksrelaties (https://identifier.overheid.nl/tooi/id/ministerie/mnre1034), 24 repositories
+  there on 2026-12-06. Account exists and type checked 2026-12-06.
