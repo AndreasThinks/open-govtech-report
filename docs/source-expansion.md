@@ -9,7 +9,7 @@ no new scraper framework, schema, classification operation or refresh schedule.
 
 ## Accepted account submissions
 
-340 evidence-backed YAML submissions under `submissions/pending/`:
+340 evidence-backed YAML submissions (339 after one account was deleted on GitHub) under `submissions/pending/`:
 
 | Country | Accounts/groups |
 |---|---:|
@@ -135,6 +135,9 @@ Same routes as above: account submissions and one scoped forge entry.
   570 public projects, but most are in personal or training namespaces. The entry is
   limited to public-body groups (AGETIC, ADSIB, ministries and other agencies); a test
   run read 114 repositories.
+
+Removed: `cnrs-dsi-dev` (from the French register batch) now returns 404 from GitHub's
+account API, so its submission file was deleted when the batch was re-validated.
 
 Not changed: gitlab.adullact.net answers normally from a cloud session (746 projects)
 but still times out from GitHub's runners; reading it from the Railway worker would
