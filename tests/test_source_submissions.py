@@ -87,3 +87,9 @@ def test_bolivia_forge_is_scoped_to_public_body_groups():
     assert not host.include_personal
     assert {'agetic', 'adsib'} <= {o.lower() for o in host.owners}
     assert not {'capacitaciones', 'capacitacion', 'uagrm'} & {o.lower() for o in host.owners}
+
+
+def test_submission_validation_skips_deleted_files():
+    """Removing a dead account's file must not make the online check open a missing file."""
+    workflow = Path(__file__).resolve().parents[1] / '.github/workflows/validate-submission.yml'
+    assert '--diff-filter=d' in workflow.read_text()
