@@ -28,6 +28,13 @@ async function setup(mode = 'classified') {
     if (url === '/v1/overview') body = sample.overview;
     else if (url === '/v1/themes') body = mode === 'unclassified' ? {model: null, themes: []} : sample.themes;
     else if (url === '/v1/countries') body = sample.countries;
+    else if (url === '/v1/sources') body = {sources: [
+      {id: 'nl-oss-register', name: 'Dutch government Open Source Register', kind: 'register', country: 'Netherlands',
+       url: 'https://oss.developer.overheid.nl', why: 'The Dutch government register.', inclusion: 'Attributed accounts.',
+       reviewed: '2026-12-06', accounts: 73, repos: 2600},
+      {id: 'government-servers', name: 'Government code servers', kind: 'servers', why: 'Run by government.',
+       inclusion: 'Every public project.', accounts: 1, repos: 114,
+       servers: [{host: 'gitlab.softwarelibre.gob.bo', description: 'Bolivian government GitLab', scoped: true, repos: 114}]}]};
     else if (url.startsWith('/v1/repos?')) body = {total: 1, items: [liveRepo]};
     else if (url.endsWith('/context')) {
       status = response.contextError ? 503 : 200;
@@ -95,6 +102,16 @@ test('about draws the funnel from live totals, and the journey once its reposito
   await new Promise(r => setTimeout(r, 0));
   assert.match(h.nodes.get('journey').innerHTML, /Follow one repository/);
   assert.match(h.nodes.get('journey').innerHTML, /i-dot-ai\/consult/);
+});
+test('about lists every source and why it is trusted once the list loads', async () => {
+  const h = await setup(); h.pageAbout();
+  await new Promise(r => setTimeout(r, 0));
+  const list = h.nodes.get('sources-list').innerHTML;
+  assert.match(list, /Dutch government Open Source Register/);
+  assert.match(list, /The Dutch government register\./);
+  assert.match(list, /73 accounts/);
+  assert.match(list, /gitlab\.softwarelibre\.gob\.bo/);
+  assert.match(list, /named public-body groups only/);
 });
 test('momentum lists follow the API status, not size', async () => {
   const h = await setup();

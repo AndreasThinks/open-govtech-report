@@ -1114,7 +1114,7 @@
     const el = document.getElementById("sources-list");
     if (!el || !state.live) return;
     const body = await data.sources().catch(() => null);
-    if (!body || document.getElementById("sources-list") !== el) return;
+    if (!body || !Array.isArray(body.sources) || document.getElementById("sources-list") !== el) return;
     const kinds = { registry: "Registry", register: "Government register", servers: "Servers", review: "Review" };
     const row = s => `<li><b>${s.url ? `<a href="${esc(s.url)}">${esc(s.name)}</a>` : esc(s.name)}</b>
       <small>${esc([kinds[s.kind] || s.kind, s.country, s.operator].filter(Boolean).join(" · "))}</small>
