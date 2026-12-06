@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: commonground
+source: nl-oss-register
 country: NL
 account_type: org
 description: Common Ground (VNG municipal architecture programme) public GitLab group

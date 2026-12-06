@@ -1,4 +1,5 @@
 org: bfspoku
+source: swiss-index
 country: CH
 account_type: org
 description: BFS POKU (Swiss public-sector account)

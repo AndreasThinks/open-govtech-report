@@ -1,4 +1,5 @@
 org: picty
+source: codegouvfr
 country: FR
 account_type: org
 description: picty (French public-sector account)

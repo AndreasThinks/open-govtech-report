@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: healthdatahub
+source: codegouvfr
 country: FR
 account_type: org
 description: Health Data Hub

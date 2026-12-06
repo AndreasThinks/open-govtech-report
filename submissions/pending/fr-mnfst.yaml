@@ -1,4 +1,5 @@
 org: mnfst
+source: codegouvfr
 country: FR
 account_type: org
 description: Manifest (French public-sector account)

@@ -1,4 +1,5 @@
 org: dscc-admin-ch
+source: swiss-index
 country: CH
 account_type: org
 description: dscc-admin-ch (Swiss public-sector account)

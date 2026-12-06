@@ -179,3 +179,15 @@ def test_tag_names_are_readable():
 
     assert tag_name("ai-and-machine-learning") == "AI and machine learning"
     assert tag_name("transparency-and-foi") == "Transparency and FOI"
+
+
+def test_sources_lists_each_source_with_counts(client):
+    body = client.get("/v1/sources").json()
+    by = {s["id"]: s for s in body["sources"]}
+    assert {"government-github", "government-servers", "nl-oss-register", "community"} <= by.keys()
+    assert by["nl-oss-register"]["why"] and by["nl-oss-register"]["reviewed"] == "2026-12-06"
+    assert by["nl-oss-register"]["accounts"] >= 70
+    # The sample repositories are GitHub accounts outside any submission: the registry.
+    assert by["government-github"]["repos"] == sum(s["repos"] for s in body["sources"])
+    hosts = {h["host"] for h in by["government-servers"]["servers"]}
+    assert "gitlab.opencode.de" in hosts and "gitlab.softwarelibre.gob.bo" in hosts

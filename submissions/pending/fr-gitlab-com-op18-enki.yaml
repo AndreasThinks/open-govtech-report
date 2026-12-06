@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: op18-enki
+source: codegouvfr
 country: FR
 account_type: org
 description: op18-enki

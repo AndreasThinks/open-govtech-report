@@ -1,6 +1,7 @@
 host: framagit.org
 platform: gitlab
 owner: synalp
+source: codegouvfr
 country: FR
 account_type: org
 description: ' SyNaLP'

@@ -1,4 +1,5 @@
 org: datalab-mi
+source: codegouvfr
 country: FR
 account_type: org
 description: Datalab MI (French public-sector account)

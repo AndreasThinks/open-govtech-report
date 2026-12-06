@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: gemeenteutrecht
+source: nl-oss-register
 same_as_github: GemeenteUtrecht
 country: NL
 account_type: org

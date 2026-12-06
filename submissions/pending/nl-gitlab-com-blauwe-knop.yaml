@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: blauwe-knop
+source: nl-oss-register
 country: NL
 account_type: org
 description: Blauwe Knop (CJIB debt-overview programme) public GitLab group

@@ -1,4 +1,5 @@
 org: consultation-gouv
+source: codegouvfr
 country: FR
 account_type: org
 description: Consultation.gouv.fr (French public-sector account)

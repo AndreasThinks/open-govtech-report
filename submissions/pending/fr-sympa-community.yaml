@@ -1,4 +1,5 @@
 org: sympa-community
+source: codegouvfr
 country: FR
 account_type: org
 description: The Sympa Community (French public-sector account)

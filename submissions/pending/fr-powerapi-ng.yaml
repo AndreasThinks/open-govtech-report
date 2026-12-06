@@ -1,4 +1,5 @@
 org: powerapi-ng
+source: codegouvfr
 country: FR
 account_type: org
 description: PowerAPI (French public-sector account)

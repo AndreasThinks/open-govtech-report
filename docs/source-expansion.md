@@ -1,5 +1,9 @@
 # Reviewed source expansion
 
+This is the decision log for each batch. The current list of sources, with why each is
+trusted, lives in `src/govtech_scraper/sources.yaml` and is shown on the About page and at
+`/v1/sources`.
+
 This batch uses the existing account-submission and curated-forge routes. It adds
 no new scraper framework, schema, classification operation or refresh schedule.
 

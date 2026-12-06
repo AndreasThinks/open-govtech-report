@@ -1,4 +1,5 @@
 org: umr-cnrm
+source: codegouvfr
 country: FR
 account_type: org
 description: CNRM (French public-sector account)

@@ -1,4 +1,5 @@
 org: banquedefrance
+source: codegouvfr
 country: FR
 account_type: org
 description: Banque de France (French public-sector account)

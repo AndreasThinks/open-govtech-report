@@ -136,6 +136,7 @@
     reuse: () => state.live ? get("/v1/reuse") : needsLive(),
     practice: () => state.live ? get("/v1/practice") : needsLive(),
     blocks: () => state.live ? get("/v1/building-blocks") : needsLive(),
+    sources: () => state.live ? get("/v1/sources") : needsLive(),
   };
 
   // ------------------------------------------------------------------ theme maths
@@ -1011,7 +1012,7 @@
         <span class="grp">The project</span>
         ${[["why", "Why it exists"], ["who", "Who runs it"], ["supporters", "Supporters"]].map(([id, l]) => `<a href="#/about" data-scroll="${id}">${l}</a>`).join("")}
         <span class="grp">Method</span>
-        ${[["coverage", "Coverage"], ["pipeline", "How the data is made"], ["counting", "Which repositories count"], ["themes", "Themes"], ["growth", "Pace and emerging"], ["limits", "Known limits"]].map(([id, l]) => `<a href="#/about" data-scroll="${id}">${l}</a>`).join("")}
+        ${[["coverage", "Coverage"], ["sources", "Sources"], ["pipeline", "How the data is made"], ["counting", "Which repositories count"], ["themes", "Themes"], ["growth", "Pace and emerging"], ["limits", "Known limits"]].map(([id, l]) => `<a href="#/about" data-scroll="${id}">${l}</a>`).join("")}
         <span class="grp">Get involved</span>
         <a href="#/about" data-scroll="corrections">Corrections and submissions</a>
       </nav>
@@ -1044,8 +1045,8 @@
         <p>Government code does not all live on GitHub, so the index reads it from three sources.</p>
         <ul>
           <li><b>GitHub accounts</b> in the <a href="https://github.com/github/government.github.com">government.github.com registry</a>.</li>
-          <li><b>Government code servers</b>, read in full: OpenCoDE (Germany), code.overheid.nl (Netherlands), code.europa.eu (European Union), ADULLACT (France), Platform One (US Department of Defense), USGS and Oak Ridge National Laboratory (US). A maintainer adds these by hand.</li>
-          <li><b>Community submissions</b> of single accounts, reviewed by a maintainer. An account can be on GitHub, on a GitLab server such as gitlab.com, or on a Forgejo or Gitea server such as Codeberg. <a href="#/submit">Add an account</a>.</li>
+          <li><b>Government code servers</b>, such as OpenCoDE (Germany), code.overheid.nl (Netherlands) and code.europa.eu (European Union), read in full. A maintainer adds these by hand.</li>
+          <li><b>Reviewed submissions</b> of single accounts. Most come in batches from governments' own registers of their code, such as France's, Italy's and the Netherlands'; the rest are suggested by anyone and checked by a maintainer. An account can be on GitHub, on a GitLab server such as gitlab.com, or on a Forgejo or Gitea server such as Codeberg. <a href="#/submit">Add an account</a>.</li>
         </ul>
         <p>Those three platforms are the ones whose public APIs list an account's repositories without a token, which keeps the weekly job free. Submissions are of whole accounts rather than single repositories, so one review covers everything the account publishes, now and later. On servers shared with the public, such as gitlab.com, only submitted accounts are read; personal accounts on government servers are left out.</p>
         <p>Some bodies publish the same code in two places. A repository that is a mirror or a migrated copy of one already in the index is skipped, and so is a repository with the same name as one in the same body's GitHub account, so nothing is counted twice. Repositories from other platforms are counted and searchable, but they are <a href="#/about" data-scroll="themes">not sorted into themes yet</a>.</p>
@@ -1057,6 +1058,10 @@
           <div class="stat"><b>Weekly</b><small>last scrape ${esc(o.as_of ? date(o.as_of) : "unknown")}</small></div>
         </div>
         <p>Registry labels mix countries with parts of a government and international bodies. The <a href="#/countries">countries page</a> groups each label by country and level of government: national, regional, local, tribal or international.</p>
+
+        <h2 id="sources">Sources</h2>
+        <p>Every account in the index traces back to one of these sources. Each says who runs it, why it is trusted and what was taken from it. The same list, with counts, is at <a href="${esc(API)}/v1/sources">/v1/sources</a>.</p>
+        <div id="sources-list"><p class="m">${state.live ? "Loading the list of sources…" : "The list of sources needs the live API."}</p></div>
 
         <h2 id="pipeline">How the data is made</h2>
         <p>Every Sunday the index reads every source, and every night it sorts whatever is new into themes. Every figure on the site comes out of this one funnel.</p>
@@ -1101,6 +1106,23 @@
       </article>
     </div></div>`;
     fillJourney();
+    fillSources();
+  }
+
+  // About: every source, why it is trusted, and how much of the index it brings.
+  async function fillSources() {
+    const el = document.getElementById("sources-list");
+    if (!el || !state.live) return;
+    const body = await data.sources().catch(() => null);
+    if (!body || document.getElementById("sources-list") !== el) return;
+    const kinds = { registry: "Registry", register: "Government register", servers: "Servers", review: "Review" };
+    const row = s => `<li><b>${s.url ? `<a href="${esc(s.url)}">${esc(s.name)}</a>` : esc(s.name)}</b>
+      <small>${esc([kinds[s.kind] || s.kind, s.country, s.operator].filter(Boolean).join(" · "))}</small>
+      <p>${esc(s.why)} ${esc(s.inclusion)}${s.notes ? ` ${esc(s.notes)}` : ""}</p>
+      <p class="cap">${num(s.accounts)} ${s.kind === "servers" ? "servers" : "accounts"} · ${num(s.repos)} repositories${s.reviewed ? ` · last reviewed ${esc(date(s.reviewed))}` : ""}</p>
+      ${s.servers ? `<ul>${s.servers.map(h => `<li><span class="mono">${esc(h.host)}</span>: ${esc(h.description || "")}${h.scoped ? " (named public-body groups only)" : ""} · ${num(h.repos)} repositories</li>`).join("")}</ul>` : ""}</li>`;
+    el.innerHTML = `<ul class="sources">${body.sources.map(row).join("")}</ul>`;
+    fixLinks(el);
   }
 
   // ------------------------------------------------------------------ countries
@@ -1545,6 +1567,7 @@
         <li><code>/v1/countries</code> and <code>/v1/places</code>: registry labels with country, level of government and activity; <code>/v1/countries/{id}</code> for one</li>
         <li><code>/v1/accounts/{owner}</code>: one government account; accounts on other forges are <code>{host}/{group}</code></li>
         <li><code>/v1/week</code>, <code>/v1/reuse</code>, <code>/v1/practice</code>, <code>/v1/building-blocks</code>: the data behind those pages</li>
+        <li><code>/v1/sources</code>: where accounts come from, why each source is trusted, with counts</li>
         <li><code>/v1/taxonomy</code>, <code>/v1/stats</code></li>
       </ul>
       <h2>Feeds and badges</h2>

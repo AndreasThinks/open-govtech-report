@@ -1,4 +1,5 @@
 org: arcep-dev
+source: codegouvfr
 country: FR
 account_type: org
 description: ARCEP [Autorité de Régulation des Communications Électroniques et des Postes] (French public-sector

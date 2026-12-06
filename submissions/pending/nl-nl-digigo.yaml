@@ -1,4 +1,5 @@
 org: nl-digigo
+source: nl-oss-register
 country: NL
 account_type: org
 description: DigiGO, part of Vereniging van Nederlandse Gemeenten (Dutch public-sector account)

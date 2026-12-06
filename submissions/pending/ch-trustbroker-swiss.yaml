@@ -1,4 +1,5 @@
 org: trustbroker-swiss
+source: swiss-index
 country: CH
 account_type: org
 description: trustbrokerdotswiss (Swiss public-sector account)

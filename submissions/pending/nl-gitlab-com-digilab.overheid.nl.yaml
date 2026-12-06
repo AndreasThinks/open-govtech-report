@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: digilab.overheid.nl
+source: nl-oss-register
 country: NL
 account_type: org
 description: Digilab (Ministry of the Interior innovation lab) public GitLab group

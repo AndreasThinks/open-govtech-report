@@ -1,4 +1,5 @@
 org: caradoc-org
+source: codegouvfr
 country: FR
 account_type: org
 description: caradoc-org (French public-sector account)

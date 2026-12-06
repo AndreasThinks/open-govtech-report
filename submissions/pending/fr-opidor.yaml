@@ -1,4 +1,5 @@
 org: opidor
+source: codegouvfr
 country: FR
 account_type: org
 description: opidor (French public-sector account)

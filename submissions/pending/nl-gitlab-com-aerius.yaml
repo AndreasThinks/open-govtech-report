@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: AERIUS
+source: nl-oss-register
 country: NL
 account_type: org
 description: AERIUS (RIVM nitrogen deposition calculator) public GitLab group

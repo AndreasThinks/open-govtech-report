@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: normativesystems
+source: nl-oss-register
 country: NL
 account_type: org
 description: TNO Normative Systems public GitLab group

@@ -1,4 +1,5 @@
 org: snosan-tools
+source: codegouvfr
 country: FR
 account_type: org
 description: SNOSAN (French public-sector account)

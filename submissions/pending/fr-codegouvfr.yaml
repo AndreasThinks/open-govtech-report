@@ -1,4 +1,5 @@
 org: codegouvfr
+source: codegouvfr
 country: FR
 account_type: org
 description: code.gouv.fr (French public-sector account)

@@ -1,4 +1,5 @@
 org: datagouv
+source: codegouvfr
 country: FR
 account_type: org
 description: data.gouv.fr (French public-sector account)

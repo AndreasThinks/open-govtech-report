@@ -1,4 +1,5 @@
 org: kadaster
+source: nl-oss-register
 country: NL
 account_type: org
 description: Kadaster, part of Dienst voor het kadaster en de openbare registers (Dutch public-sector

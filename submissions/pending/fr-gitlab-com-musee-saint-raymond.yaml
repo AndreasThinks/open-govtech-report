@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: musee-saint-raymond
+source: codegouvfr
 country: FR
 account_type: org
 description: Musée Saint-Raymond

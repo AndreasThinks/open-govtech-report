@@ -1,4 +1,5 @@
 org: spyrales
+source: codegouvfr
 country: FR
 account_type: org
 description: 'Spyrales : soutien en Python et R entre agents de l''Etat (French public-sector account)'

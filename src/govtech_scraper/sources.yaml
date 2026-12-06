@@ -1,0 +1,115 @@
+# Where the index's accounts come from, and why each source is trusted.
+#
+# Every account in the index traces back to one entry here:
+#   - GitHub accounts in the upstream registry           -> government-github
+#   - curated servers in forge_hosts.yaml                -> government-servers
+#   - each file in submissions/pending/ names `source:`  -> one of the other ids
+#     (a file with no `source:` is a community submission)
+#
+# Add an entry before submitting a batch from a new register, and set `reviewed` to the
+# date the register was last read. The API serves this file at /v1/sources with live
+# account and repository counts, and the About page lists it.
+#
+# kind: registry (an upstream list read automatically), register (an official
+# government list we reviewed and copied accounts from), servers, or review.
+
+sources:
+  - id: government-github
+    name: government.github.com registry
+    kind: registry
+    url: https://github.com/github/government.github.com
+    operator: GitHub, with changes proposed by governments and the public
+    why: The long-standing public list of government accounts on GitHub. Every account
+      is reviewed by GitHub's maintainers before it is listed.
+    inclusion: Every account in the registry's governments.yml, read at each weekly scrape.
+
+  - id: government-servers
+    name: Government code servers
+    kind: servers
+    url: https://github.com/AndreasThinks/open-govtech-report/blob/main/src/govtech_scraper/forge_hosts.yaml
+    operator: Each server's own government body
+    why: These servers are run by a government body for its own code, so what they host
+      is government code. The index lists each server and who runs it.
+    inclusion: Every public project on the server, except personal namespaces. Some
+      servers are limited to named public-body groups.
+
+  - id: codegouvfr
+    name: French public-body account register (code.gouv.fr)
+    kind: register
+    country: France
+    url: https://github.com/codegouvfr/codegouvfr-data/blob/992d9953246c164bd749161f383c501d972c8694/comptes-organismes-publics.yml
+    operator: DINUM, the French government's digital directorate
+    why: The French state's own list of accounts belonging to public bodies, each tied to
+      a public-body identifier.
+    inclusion: Accounts with a valid public-body identifier that still exist. Ignored
+      entries and accounts without an identifier were left out.
+    reviewed: 2026-10-20
+    notes: The register says it is temporarily unmaintained, so each account was also
+      checked live.
+
+  - id: swiss-index
+    name: Swiss government owner index
+    kind: register
+    country: Switzerland
+    url: https://github.com/swiss/index
+    operator: Swiss Federal Chancellery
+    why: The Confederation's official index of federal, cantonal and project accounts,
+      alongside the official catalogue at opensource.admin.ch.
+    inclusion: Listed owners on GitHub, plus scoped GitLab groups. Mirror servers such as
+      git.opencode.swiss were not used.
+    reviewed: 2026-10-20
+
+  - id: developers-italia
+    name: Developers Italia software catalogue
+    kind: register
+    country: Italy
+    url: https://developers.italia.it/en/software
+    operator: Department for Digital Transformation and AgID
+    why: Italy's national catalogue of public-administration software, built from
+      publiccode.yml files that public bodies are required to publish.
+    inclusion: Accounts of public administrations in the reuse catalogue. Supplier,
+      personal and ambiguous owners were left out.
+    reviewed: 2026-10-20
+
+  - id: canada-ore
+    name: Open Resource Exchange (ORE)
+    kind: register
+    country: Canada
+    url: https://github.com/canada-ca/ore-ero/tree/master/_data/code
+    operator: Government of Canada
+    why: The Government of Canada's inventory of open source code released by its
+      departments.
+    inclusion: Accounts with explicit government attribution. Upstream dependencies and
+      personal developers were left out.
+    reviewed: 2026-10-20
+
+  - id: nl-oss-register
+    name: Dutch government Open Source Register
+    kind: register
+    country: Netherlands
+    url: https://oss.developer.overheid.nl/repositories/pagina/1?publiccode=false
+    operator: developer.overheid.nl (Ministry of the Interior)
+    why: The Dutch government's own register of its open source repositories. Every
+      repository is attributed to a public body, with its TOOI government identifier
+      where one exists.
+    inclusion: Every GitHub account and top-level gitlab.com group that the register
+      attributes to a public body. That includes KNAW and TNO research institutes and
+      joint programmes run by VNG, ICTU, SURF and Dimpact.
+    reviewed: 2026-12-06
+
+  - id: maintainer-review
+    name: Maintainer research
+    kind: review
+    why: National accounts missing from the registers above, found by a maintainer and
+      included only when an official government website or the account's own verified
+      profile ties it to a government body.
+    inclusion: One account at a time, with its evidence in the submission file.
+
+  - id: community
+    name: Community submissions
+    kind: review
+    url: https://github.com/AndreasThinks/open-govtech-report/tree/main/submissions/pending
+    why: Accounts suggested by anyone through the site's Add an account page. A maintainer
+      checks the evidence before merging.
+    inclusion: Whole accounts, never single repositories. Each file must link to evidence
+      of government status.

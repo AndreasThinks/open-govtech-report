@@ -1,4 +1,5 @@
 org: agroscope-ch
+source: swiss-index
 country: CH
 account_type: org
 description: Agroscope (Swiss public-sector account)

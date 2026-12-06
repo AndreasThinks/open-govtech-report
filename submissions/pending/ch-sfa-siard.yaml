@@ -1,4 +1,5 @@
 org: sfa-siard
+source: swiss-index
 country: CH
 account_type: user
 description: SFA SIARD (Swiss public-sector account)

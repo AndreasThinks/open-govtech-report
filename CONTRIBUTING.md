@@ -90,6 +90,20 @@ The goal is to confirm this is a real government entity, not a personal project 
 
 Once the PR is merged, the account is picked up automatically on the next weekly scrape (Sundays at 02:00 UTC). It will appear in the dataset and on [govtechindex.cloud](https://govtechindex.cloud) after that run completes. Repositories from platforms other than GitHub are counted and searchable straight away, but are not sorted into themes yet.
 
+## Adding a batch from a government register (maintainers)
+
+When accounts come from a government's own list of its code (such as the Dutch Open Source
+Register or France's code.gouv.fr register):
+
+1. Add the register to `src/govtech_scraper/sources.yaml`: who runs it, why it is trusted,
+   what was taken from it, and the date it was read (`reviewed`).
+2. Put `source: <id>` in every submission file of the batch. A file with no `source:` is a
+   community submission.
+3. Run `uv run govtech-scraper sources --write` to update `source_accounts.json`, which the
+   API and the About page's list of sources read. A test fails if it is out of date, so
+   also run it before merging a community submission.
+4. Record anything left out, and why, in `docs/source-expansion.md`.
+
 ---
 
 ## Notes

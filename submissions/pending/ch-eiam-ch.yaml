@@ -1,4 +1,5 @@
 org: eiam-ch
+source: swiss-index
 country: CH
 account_type: org
 description: eIAM (Swiss public-sector account)

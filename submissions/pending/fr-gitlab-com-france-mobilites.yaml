@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: france-mobilites
+source: codegouvfr
 country: FR
 account_type: org
 description: France-Mobilites

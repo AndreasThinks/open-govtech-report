@@ -1,4 +1,5 @@
 org: france-travail
+source: codegouvfr
 country: FR
 account_type: org
 description: France Travail (ex Pôle emploi) (French public-sector account)

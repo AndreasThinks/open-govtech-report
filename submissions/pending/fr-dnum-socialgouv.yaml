@@ -1,4 +1,5 @@
 org: dnum-socialgouv
+source: codegouvfr
 country: FR
 account_type: org
 description: Direction du numérique des Ministères Sociaux (French public-sector account)

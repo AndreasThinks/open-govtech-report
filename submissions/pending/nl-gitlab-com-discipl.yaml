@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: discipl
+source: nl-oss-register
 country: NL
 account_type: org
 description: Discipl (ICTU) public GitLab group

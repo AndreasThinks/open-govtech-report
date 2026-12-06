@@ -1,4 +1,5 @@
 org: swiss
+source: swiss-index
 country: CH
 account_type: org
 description: Swiss Government (Swiss public-sector account)

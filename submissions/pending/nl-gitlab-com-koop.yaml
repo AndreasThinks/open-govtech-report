@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: koop
+source: nl-oss-register
 country: NL
 account_type: org
 description: KOOP, official government publications centre public GitLab group

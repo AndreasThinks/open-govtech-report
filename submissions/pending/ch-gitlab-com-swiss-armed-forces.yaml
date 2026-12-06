@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: swiss-armed-forces
+source: swiss-index
 same_as_github: Swiss-Armed-Forces
 country: CH
 account_type: org

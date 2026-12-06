@@ -1,4 +1,5 @@
 org: MeteoSwiss
+source: swiss-index
 country: CH
 account_type: org
 description: MeteoSwiss (Swiss public-sector account)

@@ -370,6 +370,61 @@ class Insights:
         return [{"key": k, "repos": n, "original": o, **({"hosts": len(hosts)} if k == "servers" else {})}
                 for k, (n, o) in counts.items()]
 
+    def sources(self) -> dict:
+        """Every upstream source from sources.yaml, with why it is trusted and live counts.
+
+        Government servers are listed one by one from forge_hosts.yaml."""
+        return self._once("sources", self._build_sources)
+
+    def _build_sources(self) -> dict:
+        from collections import defaultdict
+
+        from ..sources import REGISTRY, SERVERS, load_index, load_sources, source_of
+
+        hosts = yaml.safe_load(FORGE_HOSTS_PATH.read_text()).get("hosts", [])
+        servers = {str(h["host"]).strip().lower() for h in hosts}
+        repos = defaultdict(lambda: [0, 0])  # source -> [repos, original]
+        owners = defaultdict(set)
+        per_host = defaultdict(lambda: [0, 0])
+        with self.catalogue._connect() as conn:
+            rows = conn.execute(
+                f"""SELECT LOWER(substr(html_url, 9, instr(substr(html_url, 9), '/') - 1)) AS host,
+                           owner, COUNT(*) AS repos, SUM(fork = 0) AS original
+                    FROM repositories WHERE {self.catalogue.current_predicate()}
+                    GROUP BY 1, 2"""
+            ).fetchall()
+        for r in rows:
+            src = source_of(r["host"], r["owner"], servers)
+            repos[src][0] += r["repos"]
+            repos[src][1] += r["original"] or 0
+            owners[src].add(r["owner"].lower())
+            if src == SERVERS:
+                per_host[r["host"]][0] += r["repos"]
+                per_host[r["host"]][1] += r["original"] or 0
+        listed = defaultdict(int)
+        for accounts in load_index().values():
+            for src in accounts.values():
+                listed[src] += 1
+        out = []
+        for s in load_sources():
+            sid = s["id"]
+            item = {k: (str(v) if k == "reviewed" else v) for k, v in s.items()}
+            item.update(repos=repos[sid][0], original=repos[sid][1])
+            if sid == SERVERS:
+                item["servers"] = [
+                    {"host": h["host"], "country": h.get("country"), "level": h.get("level"),
+                     "description": h.get("description"), "scoped": bool(h.get("owners")),
+                     "repos": per_host[str(h["host"]).lower()][0],
+                     "original": per_host[str(h["host"]).lower()][1]}
+                    for h in hosts]
+                item["accounts"] = len(hosts)
+            elif sid == REGISTRY:
+                item["accounts"] = len(owners[sid])
+            else:
+                item["accounts"] = listed[sid]
+            out.append(item)
+        return {"sources": out}
+
     def _coverage(self, original: int | None = None) -> dict:
         """Classification progress over current original repos the pipeline can read.
 

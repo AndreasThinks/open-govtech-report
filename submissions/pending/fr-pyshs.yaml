@@ -1,4 +1,5 @@
 org: pyshs
+source: codegouvfr
 country: FR
 account_type: org
 description: pyshs (French public-sector account)

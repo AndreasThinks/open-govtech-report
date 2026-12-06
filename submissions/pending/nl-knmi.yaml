@@ -1,4 +1,5 @@
 org: KNMI
+source: nl-oss-register
 country: NL
 account_type: org
 description: Royal Netherlands Meteorological Institute, part of Koninklijk Nederlands Meteorologisch

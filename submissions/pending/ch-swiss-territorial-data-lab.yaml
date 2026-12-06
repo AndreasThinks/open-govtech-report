@@ -1,4 +1,5 @@
 org: swiss-territorial-data-lab
+source: swiss-index
 country: CH
 account_type: org
 description: Swiss Territorial Data Lab (Swiss public-sector account)

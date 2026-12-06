@@ -1,4 +1,5 @@
 org: proconnect-gouv
+source: codegouvfr
 country: FR
 account_type: org
 description: ProConnect (French public-sector account)

@@ -1,4 +1,5 @@
 org: geodatagouv
+source: codegouvfr
 country: FR
 account_type: org
 description: geo.data.gouv.fr (French public-sector account)

@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: logius
+source: nl-oss-register
 country: NL
 account_type: org
 description: Logius, the Dutch digital government service public GitLab group

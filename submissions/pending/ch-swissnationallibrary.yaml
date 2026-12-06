@@ -1,4 +1,5 @@
 org: SwissNationalLibrary
+source: swiss-index
 country: CH
 account_type: org
 description: Swiss National Library (Swiss public-sector account)

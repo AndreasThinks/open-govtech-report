@@ -1,4 +1,5 @@
 org: assurance-maladie-digital
+source: codegouvfr
 country: FR
 account_type: org
 description: Le Digital de l'Assurance Maladie (French public-sector account)

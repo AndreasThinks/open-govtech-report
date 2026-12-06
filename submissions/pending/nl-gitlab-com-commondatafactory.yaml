@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: commondatafactory
+source: nl-oss-register
 country: NL
 account_type: org
 description: Common Data Factory (VNG) public GitLab group

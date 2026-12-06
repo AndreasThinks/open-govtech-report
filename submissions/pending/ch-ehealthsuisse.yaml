@@ -1,4 +1,5 @@
 org: ehealthsuisse
+source: swiss-index
 country: CH
 account_type: org
 description: eHealth Suisse (Swiss public-sector account)
