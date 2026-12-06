@@ -288,3 +288,9 @@ def test_licence_names_and_families():
     assert licence_id("gpl-3.0+") == "GPL-3.0-OR-LATER" and licence_id("NOASSERTION") is None
     assert [licence_family(v) for v in ("MIT", "eupl-1.2", "CC0-1.0", "other", "Elastic-2.0", None, "")] == [
         "permissive", "copyleft", "public_domain", "unclear", "unclear", "none", "none"]
+
+
+def test_social_accounts_verify_against_the_site(client):
+    assert client.get("/.well-known/atproto-did").text == "did:plc:y2ajcn2olsaozmnyjf4vmyov"
+    page = client.get("/").text
+    assert '<a rel="me" href="https://fosstodon.org/@govtechindex">' in page
