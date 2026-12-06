@@ -1,4 +1,5 @@
 org: agora-gouv
+source: codegouvfr
 country: FR
 account_type: org
 description: Application Agora (French public-sector account)

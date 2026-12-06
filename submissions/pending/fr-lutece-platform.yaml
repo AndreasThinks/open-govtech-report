@@ -1,4 +1,5 @@
 org: lutece-platform
+source: codegouvfr
 country: FR
 account_type: org
 description: LUTECE (French public-sector account)

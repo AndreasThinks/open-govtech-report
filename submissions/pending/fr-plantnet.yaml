@@ -1,4 +1,5 @@
 org: plantnet
+source: codegouvfr
 country: FR
 account_type: org
 description: Pl@ntNet (French public-sector account)

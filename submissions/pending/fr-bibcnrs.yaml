@@ -1,4 +1,5 @@
 org: bibcnrs
+source: codegouvfr
 country: FR
 account_type: org
 description: BibCNRS (French public-sector account)

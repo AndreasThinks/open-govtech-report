@@ -1,6 +1,7 @@
 host: git.wsl.ch
 platform: gitlab
 owner: safe
+source: swiss-index
 country: CH
 account_type: org
 description: WSL safe public research project group

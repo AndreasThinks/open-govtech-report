@@ -1,0 +1,10 @@
+org: SURFnet
+source: nl-oss-register
+country: NL
+account_type: org
+description: SURF (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://www.surf.nl
+- https://www.surf.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under SURF (https://www.surf.nl),
+  80 repositories there on 2026-12-06. Account exists and type checked 2026-12-06.

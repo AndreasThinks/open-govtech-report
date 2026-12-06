@@ -1,0 +1,12 @@
+org: PDOK
+source: nl-oss-register
+country: NL
+account_type: org
+description: Publieke Dienstverlening op de Kaart, part of Dienst voor het kadaster en de openbare registers
+  (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/zbo/zb000195
+- https://www.pdok.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Dienst voor het
+  kadaster en de openbare registers (https://identifier.overheid.nl/tooi/id/zbo/zb000195), 58 repositories
+  there on 2026-12-06. Account exists and type checked 2026-12-06.

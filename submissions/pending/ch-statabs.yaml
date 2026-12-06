@@ -1,4 +1,5 @@
 org: StataBS
+source: swiss-index
 country: CH
 account_type: org
 description: Statistisches Amt Basel-Stadt (Swiss public-sector account)

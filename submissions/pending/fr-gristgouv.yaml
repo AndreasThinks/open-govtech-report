@@ -1,4 +1,5 @@
 org: gristgouv
+source: codegouvfr
 country: FR
 account_type: org
 description: Les dépôts de la communauté Grist Gouv (French public-sector account)

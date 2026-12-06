@@ -1,0 +1,11 @@
+org: statistiekcbs
+source: nl-oss-register
+country: NL
+account_type: org
+description: Centraal Bureau voor de Statistiek (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/zbo/zb000193
+- https://www.cbs.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Centraal Bureau
+  voor de Statistiek (https://identifier.overheid.nl/tooi/id/zbo/zb000193), 13 repositories there on 2026-12-06.
+  Account exists and type checked 2026-12-06.

@@ -1,4 +1,5 @@
 org: swisstopo
+source: swiss-index
 country: CH
 account_type: org
 description: swisstopo (Swiss public-sector account)

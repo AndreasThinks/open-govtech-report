@@ -1,0 +1,9 @@
+org: Geonovum-labs
+source: nl-oss-register
+country: NL
+account_type: org
+description: Geonovum-labs, part of Stichting Geonovum (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://www.geonovum.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Stichting Geonovum
+  (https://www.geonovum.nl), 15 repositories there on 2026-12-06. Account exists and type checked 2026-12-06.

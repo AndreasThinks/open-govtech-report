@@ -1,4 +1,5 @@
 org: jeap-admin-ch
+source: swiss-index
 country: CH
 account_type: org
 description: jEAP Open Source (Swiss public-sector account)

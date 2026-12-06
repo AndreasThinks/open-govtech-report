@@ -31,8 +31,8 @@ jobs:
       - name: Find changed submission files
         id: changed
         run: |
-          # Get only the YAML files in submissions/pending/ that changed in this PR
-          FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'submissions/pending/*.yaml' | tr '\n' ' ')
+          # Get only the YAML files in submissions/pending/ that changed in this PR (not deleted ones)
+          FILES=$(git diff --name-only --diff-filter=d origin/${{ github.base_ref }}...HEAD -- 'submissions/pending/*.yaml' | tr '\n' ' ')
           echo "files=$FILES" >> $GITHUB_OUTPUT
           echo "Changed submission files: $FILES"
 

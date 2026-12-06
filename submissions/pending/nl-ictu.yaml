@@ -1,0 +1,10 @@
+org: ICTU
+source: nl-oss-register
+country: NL
+account_type: org
+description: ICTU, part of Stichting ICTU (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://www.ictu.nl
+- https://ictu.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Stichting ICTU
+  (https://www.ictu.nl), 36 repositories there on 2026-12-06. Account exists and type checked 2026-12-06.

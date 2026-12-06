@@ -1,4 +1,5 @@
 org: govcert-ch
+source: swiss-index
 country: CH
 account_type: user
 description: GovCERT.ch (Swiss public-sector account)

@@ -1,4 +1,5 @@
 org: coq
+source: codegouvfr
 country: FR
 account_type: org
 description: The Coq proof assistant was the former name of the Rocq Prover (French public-sector account)

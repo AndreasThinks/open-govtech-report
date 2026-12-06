@@ -155,6 +155,24 @@ def forges(ctx: click.Context, hosts: tuple[str, ...], limit: int | None,
 
 
 @main.command()
+@click.option("--write", is_flag=True, help="Rewrite source_accounts.json from the submissions")
+def sources(write: bool) -> None:
+    """Check (or with --write, rebuild) the record of which source each submission came from."""
+    from .sources import INDEX_PATH, build_index, render_index
+    from .submissions import load_submissions
+
+    text = render_index(build_index(load_submissions()))
+    if write:
+        INDEX_PATH.write_text(text)
+        click.echo(f"Wrote {INDEX_PATH}")
+    elif not INDEX_PATH.exists() or INDEX_PATH.read_text() != text:
+        raise click.ClickException(
+            "source_accounts.json is out of date; run: uv run govtech-scraper sources --write")
+    else:
+        click.echo("source_accounts.json matches the submissions")
+
+
+@main.command()
 @click.option("--limit", type=int, default=None, help="Limit repos to tag (for testing)")
 @click.option("--retag", is_flag=True, help="Re-tag already tagged repos")
 @click.option("--model", default="qwen/qwen3-32b", help="LLM model for tag suggestion")

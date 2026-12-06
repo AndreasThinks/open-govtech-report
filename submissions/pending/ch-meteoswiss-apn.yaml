@@ -1,4 +1,5 @@
 org: MeteoSwiss-APN
+source: swiss-index
 country: CH
 account_type: org
 description: MeteoSwiss-APN (Swiss public-sector account)

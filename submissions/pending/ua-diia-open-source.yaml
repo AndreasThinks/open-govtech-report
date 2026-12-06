@@ -1,0 +1,12 @@
+org: diia-open-source
+source: maintainer-review
+country: UA
+account_type: org
+description: Diia, the Ukrainian e-government app (Ministry of Digital Transformation)
+evidence:
+- https://en.wikipedia.org/wiki/Diia
+- https://thedigital.gov.ua
+- https://diia.gov.ua
+notes: Organisation website is diia.gov.ua and its READMEs attribute the code to the Ministry of Digital
+  Transformation. Repositories are published snapshots, not live mirrors. Account exists and type checked
+  2026-12-06.

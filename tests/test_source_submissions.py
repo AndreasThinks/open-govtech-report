@@ -68,3 +68,28 @@ async def test_missing_submitted_group_preserves_previous_repositories(tmp_db):
         [ForgeHost(host='gitlab.com', country='France', owners=['old'])], get=get, details=False)
     assert result[0].missing_owners == ['old']
     assert tmp_db.conn.execute('SELECT current FROM repositories').fetchone()[0] == 1
+
+
+def test_dutch_register_and_national_accounts_batch():
+    rows = load_submissions(Path(__file__).resolve().parents[1] / 'submissions' / 'pending')
+    keys = {(x.host.lower(), x.owner.lower()) for x in rows}
+    assert {('github.com', 'knaw-huc'), ('github.com', 'statistiekcbs'),
+            ('github.com', 'gemeentenijmegen'), ('gitlab.com', 'logius'),
+            ('gitlab.com', 'digilab.overheid.nl'), ('github.com', 'digital-go-jp'),
+            ('github.com', 'govtechmy'), ('github.com', 'diia-open-source')} <= keys
+    # Unverifiable or archived candidates stay out.
+    assert not {('github.com', 'agesic'), ('github.com', 'datagovsg')} & keys
+
+
+def test_bolivia_forge_is_scoped_to_public_body_groups():
+    host = {x.host: x for x in load_forge_hosts()}['gitlab.softwarelibre.gob.bo']
+    assert host.country == 'Bolivia'
+    assert not host.include_personal
+    assert {'agetic', 'adsib'} <= {o.lower() for o in host.owners}
+    assert not {'capacitaciones', 'capacitacion', 'uagrm'} & {o.lower() for o in host.owners}
+
+
+def test_submission_validation_skips_deleted_files():
+    """Removing a dead account's file must not make the online check open a missing file."""
+    workflow = Path(__file__).resolve().parents[1] / '.github/workflows/validate-submission.yml'
+    assert '--diff-filter=d' in workflow.read_text()

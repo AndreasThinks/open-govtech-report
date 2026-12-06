@@ -1,4 +1,5 @@
 org: istex
+source: codegouvfr
 country: FR
 account_type: org
 description: Développements ISTEX en open source (French public-sector account)

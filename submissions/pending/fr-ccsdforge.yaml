@@ -1,4 +1,5 @@
 org: ccsdforge
+source: codegouvfr
 country: FR
 account_type: org
 description: CCSD (French public-sector account)

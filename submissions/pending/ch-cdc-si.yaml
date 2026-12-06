@@ -1,4 +1,5 @@
 org: cdc-si
+source: swiss-index
 country: CH
 account_type: org
 description: CdC-SI (Swiss public-sector account)

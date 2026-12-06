@@ -1,11 +1,15 @@
 # Reviewed source expansion
 
+This is the decision log for each batch. The current list of sources, with why each is
+trusted, lives in `src/govtech_scraper/sources.yaml` and is shown on the About page and at
+`/v1/sources`.
+
 This batch uses the existing account-submission and curated-forge routes. It adds
 no new scraper framework, schema, classification operation or refresh schedule.
 
 ## Accepted account submissions
 
-340 evidence-backed YAML submissions under `submissions/pending/`:
+340 evidence-backed YAML submissions (339 after one account was deleted on GitHub) under `submissions/pending/`:
 
 | Country | Accounts/groups |
 |---|---:|
@@ -106,3 +110,35 @@ or represented as accepted live sources.
 After merge, the unchanged weekly metadata pipeline picks up these submissions
 and hosts. A merged source list is not proof of published new repository totals;
 that requires completion and readback of the subsequent metadata refresh.
+
+## December 2026 batch: Dutch register and national accounts
+
+Same routes as above: account submissions and one scoped forge entry.
+
+- **Dutch Open Source Register** ([oss.developer.overheid.nl](https://oss.developer.overheid.nl/repositories/pagina/1?publiccode=false)),
+  the Dutch government's official list of its open source repositories (2,933 on
+  2026-12-06). Every repository card names its public body (with a TOOI identifier
+  where one exists). 14 of its GitHub owners were already indexed. The other 62
+  GitHub accounts (about 1,700 listed repositories) and 11 top-level gitlab.com
+  groups (903 projects in a disposable test run) are added as `nl-*.yaml`
+  submissions. Research bodies under KNAW and TNO, and joint programmes run by VNG,
+  ICTU, SURF and Dimpact, are included because the register attributes them to a
+  public body. The register's API (`api.developer.overheid.nl/oss-register/v1`)
+  needs a key, so owners were read from the public listing pages.
+- **National accounts missing from the upstream registry**: `digital-go-jp` (Japan's
+  Digital Agency), `govtechmy` (GovTech Malaysia, linked from digital.gov.my) and
+  `diia-open-source` (Ukraine's Diia; published snapshots, not live mirrors).
+  `Agesic` was not added: it is a personal-type account with no profile linking it to
+  Uruguay's agency. `datagovsg` was not added: it is archived with no public
+  repositories.
+- **Bolivia's government GitLab** (`gitlab.softwarelibre.gob.bo`, run by AGETIC):
+  570 public projects, but most are in personal or training namespaces. The entry is
+  limited to public-body groups (AGETIC, ADSIB, ministries and other agencies); a test
+  run read 114 repositories.
+
+Removed: `cnrs-dsi-dev` (from the French register batch) now returns 404 from GitHub's
+account API, so its submission file was deleted when the batch was re-validated.
+
+Not changed: gitlab.adullact.net answers normally from a cloud session (746 projects)
+but still times out from GitHub's runners; reading it from the Railway worker would
+be a separate change.

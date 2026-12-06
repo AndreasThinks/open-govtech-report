@@ -1,0 +1,12 @@
+host: gitlab.com
+platform: gitlab
+owner: koop
+source: nl-oss-register
+country: NL
+account_type: org
+description: KOOP, official government publications centre public GitLab group
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10117
+- https://gitlab.com/koop
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Logius (https://identifier.overheid.nl/tooi/id/oorg/oorg10117),
+  39 repositories there on 2026-12-06. Anonymous group API verified 2026-12-06.

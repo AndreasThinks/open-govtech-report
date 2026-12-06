@@ -1,4 +1,5 @@
 org: metadata-swiss
+source: swiss-index
 country: CH
 account_type: org
 description: metadata.swiss (Swiss public-sector account)

@@ -1,0 +1,11 @@
+org: VNG-Realisatie
+source: nl-oss-register
+country: NL
+account_type: org
+description: VNG Realisatie, part of Vereniging van Nederlandse Gemeenten (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://vng.nl
+- https://standaarden.vng.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Vereniging van
+  Nederlandse Gemeenten (https://vng.nl), 99 repositories there on 2026-12-06. Account exists and type
+  checked 2026-12-06.

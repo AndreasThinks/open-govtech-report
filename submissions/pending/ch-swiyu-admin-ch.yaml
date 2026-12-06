@@ -1,4 +1,5 @@
 org: swiyu-admin-ch
+source: swiss-index
 country: CH
 account_type: org
 description: swiyu - the Swiss Trust Infrastructure ecosystem (Swiss public-sector account)

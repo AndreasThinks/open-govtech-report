@@ -1,4 +1,5 @@
 org: meteofrance
+source: codegouvfr
 country: FR
 account_type: org
 description: Météo-France (French public-sector account)

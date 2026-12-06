@@ -1,4 +1,5 @@
 org: ignf-ma-carte
+source: codegouvfr
 country: FR
 account_type: org
 description: IGNF-Ma carte (French public-sector account)

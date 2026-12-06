@@ -1,4 +1,5 @@
 org: agridata-ch
+source: swiss-index
 country: CH
 account_type: org
 description: agridata.ch (Swiss public-sector account)

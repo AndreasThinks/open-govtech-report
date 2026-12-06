@@ -86,3 +86,21 @@ hosts:
     level: research
     include_personal: false
     description: Inria, French national public research institute for digital science
+
+  # Bolivia's state GitLab, run by AGETIC. Most projects sit in personal namespaces
+  # (training and individual work), so only public-body groups are read.
+  - host: gitlab.softwarelibre.gob.bo
+    country: Bolivia
+    level: national
+    owners:
+      - agetic
+      - adsib
+      - entidadpublicas
+      - abc
+      - aduana
+      - min-dpep
+      - minedu
+      - min-maa
+      - ministerio-de-mineria-y-metalurgia
+      - vpep
+    description: Bolivian government GitLab (AGETIC), limited to public-body groups

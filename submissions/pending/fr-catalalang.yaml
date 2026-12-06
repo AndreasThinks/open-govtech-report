@@ -1,4 +1,5 @@
 org: catalalang
+source: codegouvfr
 country: FR
 account_type: org
 description: Catala domain-specific language (French public-sector account)

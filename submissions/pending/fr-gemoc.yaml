@@ -1,4 +1,5 @@
 org: gemoc
+source: codegouvfr
 country: FR
 account_type: org
 description: GEMOC (French public-sector account)

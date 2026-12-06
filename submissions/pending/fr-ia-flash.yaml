@@ -1,4 +1,5 @@
 org: ia-flash
+source: codegouvfr
 country: FR
 account_type: org
 description: IA Flash (French public-sector account)

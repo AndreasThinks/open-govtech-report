@@ -1,4 +1,5 @@
 org: opendata-swiss
+source: swiss-index
 country: CH
 account_type: org
 description: opendata.swiss (Swiss public-sector account)

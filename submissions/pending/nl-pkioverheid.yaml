@@ -1,0 +1,10 @@
+org: pkioverheid
+source: nl-oss-register
+country: NL
+account_type: org
+description: Logius PKIoverheid, part of Logius (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/oorg/oorg10117
+- https://logius.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Logius (https://identifier.overheid.nl/tooi/id/oorg/oorg10117),
+  1 repositories there on 2026-12-06. Account exists and type checked 2026-12-06.

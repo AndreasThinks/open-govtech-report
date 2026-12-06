@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: insee_drees_cnaf
+source: codegouvfr
 country: FR
 account_type: org
 description: insee_drees_cnaf

@@ -22,6 +22,10 @@ org: your-org-name
 # Whole government servers (like code.overheid.nl) are added by a maintainer: open an
 # issue instead.
 
+# Optional, for maintainers: the register a batch came from, as an id in
+# src/govtech_scraper/sources.yaml (for example nl-oss-register). Leave it out otherwise.
+# source: nl-oss-register
+
 # ---- About the account ----
 
 # Two-letter ISO 3166-1 code (GB, NL, DE), or a country name, or a

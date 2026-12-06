@@ -1,4 +1,5 @@
 org: openfluid
+source: codegouvfr
 country: FR
 account_type: org
 description: OpenFLUID (French public-sector account)

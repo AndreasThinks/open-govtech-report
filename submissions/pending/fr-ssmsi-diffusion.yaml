@@ -1,4 +1,5 @@
 org: ssmsi-diffusion
+source: codegouvfr
 country: FR
 account_type: org
 description: SSMSI - MI (French public-sector account)

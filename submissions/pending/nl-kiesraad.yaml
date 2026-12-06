@@ -1,0 +1,10 @@
+org: kiesraad
+source: nl-oss-register
+country: NL
+account_type: org
+description: Kiesraad (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/zbo/zb000174
+- https://www.kiesraad.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Kiesraad (https://identifier.overheid.nl/tooi/id/zbo/zb000174),
+  11 repositories there on 2026-12-06. Account exists and type checked 2026-12-06.

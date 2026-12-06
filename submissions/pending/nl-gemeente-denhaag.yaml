@@ -1,0 +1,11 @@
+org: Gemeente-DenHaag
+source: nl-oss-register
+country: NL
+account_type: org
+description: Municipality of the Hague, part of Gemeente Den Haag (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/gemeente/gm0518
+- https://www.denhaag.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Gemeente Den
+  Haag (https://identifier.overheid.nl/tooi/id/gemeente/gm0518), 7 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

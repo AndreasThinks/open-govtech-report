@@ -1,4 +1,5 @@
 org: france-connect
+source: codegouvfr
 country: FR
 account_type: org
 description: FranceConnect (French public-sector account)

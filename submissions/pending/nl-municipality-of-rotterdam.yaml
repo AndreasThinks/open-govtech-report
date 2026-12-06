@@ -1,0 +1,11 @@
+org: Municipality-of-Rotterdam
+source: nl-oss-register
+country: NL
+account_type: org
+description: Gemeente Rotterdam (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/gemeente/gm0599
+- https://www.rotterdam.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Gemeente Rotterdam
+  (https://identifier.overheid.nl/tooi/id/gemeente/gm0599), 11 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

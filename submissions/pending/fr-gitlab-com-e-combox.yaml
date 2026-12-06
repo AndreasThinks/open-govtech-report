@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: e-combox
+source: codegouvfr
 country: FR
 account_type: org
 description: e-comBox

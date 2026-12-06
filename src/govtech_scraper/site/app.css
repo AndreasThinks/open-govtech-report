@@ -382,3 +382,10 @@ table.cmp{min-width:480px}
 @media (max-width:720px){.fnotes{grid-template-columns:1fr}.walk ol>li{grid-template-columns:36px minmax(0,1fr)}.walk .spec{grid-column:2;margin-top:12px}.checks li{grid-template-columns:22px minmax(0,1fr)}.checks span{grid-column:2}}
 .detect{border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .detect.ok{border-color:var(--ok)}.detect.no{border-color:var(--no)}.detect.warn{border-color:var(--hot)}
+
+/* About: list of sources */
+.about ul.sources { list-style: none; padding: 0; }
+.about ul.sources > li { border-top: 1px solid var(--line); padding: 12px 0; }
+.about ul.sources > li > small { display: block; color: var(--muted); }
+.about ul.sources > li p { margin: 6px 0 0; }
+.about ul.sources ul { margin: 6px 0 0; font-size: .92em; }

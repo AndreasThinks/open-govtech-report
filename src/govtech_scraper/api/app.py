@@ -172,6 +172,10 @@ def create_app(catalogue: Catalogue | None = None, site_dir: Path | None = SITE_
     def building_blocks():
         return insights.building_blocks()
 
+    @app.get("/v1/sources", summary="Where accounts come from and why each source is trusted")
+    def sources():
+        return insights.sources()
+
     @app.get("/v1/taxonomy", summary="COFOG domains, tags and kinds with counts")
     def taxonomy():
         return catalogue.taxonomy_summary()

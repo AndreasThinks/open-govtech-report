@@ -1,6 +1,7 @@
 host: gitlab.com
 platform: gitlab
 owner: affelnet-lycee-group
+source: codegouvfr
 country: FR
 account_type: org
 description: affelnet-lycee-group

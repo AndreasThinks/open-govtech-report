@@ -1,0 +1,11 @@
+org: gemeentewestland-nl
+source: nl-oss-register
+country: NL
+account_type: org
+description: Gemeente Westland (Dutch public-sector account)
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://identifier.overheid.nl/tooi/id/gemeente/gm1783
+- https://www.gemeentewestland.nl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Gemeente Westland
+  (https://identifier.overheid.nl/tooi/id/gemeente/gm1783), 3 repositories there on 2026-12-06. Account
+  exists and type checked 2026-12-06.

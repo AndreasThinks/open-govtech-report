@@ -65,6 +65,7 @@ class Submission:
     platform: str = "github"
     same_as_github: str | None = None
     file: str = ""
+    source: str = "community"  # an id in sources.yaml
 
     @property
     def is_github(self) -> bool:
@@ -128,6 +129,13 @@ def validate(data: object, filename: str = "") -> list[str]:
     ):
         errors.append("'evidence' must list at least one real https:// link confirming "
                       "government status")
+    source = data.get("source")
+    if source is not None:
+        from .sources import submission_source_ids
+        if str(source).strip() not in submission_source_ids():
+            errors.append(f"'source' value '{source}' is not a register or review id in "
+                          "src/govtech_scraper/sources.yaml; leave it out for a community "
+                          "submission")
     if filename and not FILENAME_RE.match(filename):
         errors.append(f"Filename '{filename}' should be lower case letters, digits and "
                       "hyphens ending in .yaml (for example nl-commonground.yaml)")
@@ -146,7 +154,8 @@ def parse(data: dict, filename: str = "") -> Submission:
     twin = str(data.get("same_as_github") or "").strip() or None
     return Submission(host=host, owner=owner, country=country_label(data["country"]),
                       account_type=str(data.get("account_type", "org")).strip(),
-                      platform=platform, same_as_github=twin, file=filename)
+                      platform=platform, same_as_github=twin, file=filename,
+                      source=str(data.get("source") or "community").strip())
 
 
 def validate_file(path: Path) -> list[str]:

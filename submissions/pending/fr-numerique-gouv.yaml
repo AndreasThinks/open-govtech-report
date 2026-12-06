@@ -1,4 +1,5 @@
 org: numerique-gouv
+source: codegouvfr
 country: FR
 account_type: org
 description: numerique.gouv (French public-sector account)

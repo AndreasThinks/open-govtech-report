@@ -1,4 +1,5 @@
 org: swisstopo-kpti
+source: swiss-index
 country: CH
 account_type: org
 description: Federal Office of Topography swisstopo | Process Technology and Innovation | CH-3084 Wabern

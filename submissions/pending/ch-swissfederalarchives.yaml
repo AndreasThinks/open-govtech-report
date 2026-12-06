@@ -1,4 +1,5 @@
 org: SwissFederalArchives
+source: swiss-index
 country: CH
 account_type: org
 description: Swiss Federal Archives (Swiss public-sector account)

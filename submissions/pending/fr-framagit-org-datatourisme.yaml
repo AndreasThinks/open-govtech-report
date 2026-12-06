@@ -1,6 +1,7 @@
 host: framagit.org
 platform: gitlab
 owner: datatourisme
+source: codegouvfr
 country: FR
 account_type: org
 description: datatourisme

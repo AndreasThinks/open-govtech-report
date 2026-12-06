@@ -1,4 +1,5 @@
 org: inrae
+source: codegouvfr
 country: FR
 account_type: org
 description: INRAE (French public-sector account)

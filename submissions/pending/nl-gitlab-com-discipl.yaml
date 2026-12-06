@@ -1,0 +1,12 @@
+host: gitlab.com
+platform: gitlab
+owner: discipl
+source: nl-oss-register
+country: NL
+account_type: org
+description: Discipl (ICTU) public GitLab group
+evidence:
+- https://oss.developer.overheid.nl/repositories/?organisation=https://www.ictu.nl
+- https://gitlab.com/discipl
+notes: Listed in the Dutch government Open Source Register (developer.overheid.nl) under Stichting ICTU
+  (https://www.ictu.nl), 16 repositories there on 2026-12-06. Anonymous group API verified 2026-12-06.

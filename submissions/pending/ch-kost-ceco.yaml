@@ -1,4 +1,5 @@
 org: KOST-CECO
+source: swiss-index
 country: CH
 account_type: org
 description: KOST-CECO (Swiss public-sector account)

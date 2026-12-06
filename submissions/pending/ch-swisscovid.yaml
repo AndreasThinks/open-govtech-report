@@ -1,4 +1,5 @@
 org: SwissCovid
+source: swiss-index
 country: CH
 account_type: org
 description: SwissCovid (Swiss public-sector account)

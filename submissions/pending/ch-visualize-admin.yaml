@@ -1,4 +1,5 @@
 org: visualize-admin
+source: swiss-index
 country: CH
 account_type: org
 description: Visualize Admin (Swiss public-sector account)

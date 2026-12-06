@@ -1,4 +1,5 @@
 org: swissgeo
+source: swiss-index
 country: CH
 account_type: org
 description: SWISSGEO (Swiss public-sector account)
