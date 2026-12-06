@@ -1,0 +1,82 @@
+name: Social posts
+
+# Posts what the latest weekly scrape found to Mastodon and Bluesky. Kept out of
+# scrape-and-publish.yml on purpose: the metadata pipeline uses no paid services, while this
+# job may make one small LLM call to pick novel projects.
+#
+# Scheduled: Monday 12:00 UTC, after the Sunday scrape (which often starts hours late).
+# Posts only when the SOCIAL_POSTING_ENABLED repository variable is "true"; otherwise dry run.
+# Manual runs: dry run unless "live" is ticked. Setup: docs/social-bot.md
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+    inputs:
+      previous_revision:
+        description: 'Dataset commit before the week (blank: the state before the latest scrape)'
+        required: false
+        default: ''
+      current_revision:
+        description: 'Dataset commit after the week'
+        required: false
+        default: 'main'
+      live:
+        description: 'Actually post (otherwise dry run: posts are printed only)'
+        required: false
+        type: boolean
+        default: false
+      spotlights:
+        description: 'Number of novel new projects to post'
+        required: false
+        default: '3'
+
+concurrency:
+  group: social-posts
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.11.7"
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Post
+        env:
+          SOCIAL_POSTING_ENABLED: ${{ github.event_name == 'schedule' && vars.SOCIAL_POSTING_ENABLED || github.event.inputs.live }}
+          MASTODON_INSTANCE_URL: ${{ vars.MASTODON_INSTANCE_URL }}
+          MASTODON_ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
+          BLUESKY_HANDLE: ${{ vars.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PREVIOUS: ${{ github.event.inputs.previous_revision }}
+          CURRENT: ${{ github.event.inputs.current_revision || 'main' }}
+          SPOTLIGHTS: ${{ github.event.inputs.spotlights || '3' }}
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
+        run: |
+          args=(--current-revision "$CURRENT" --spotlights "$SPOTLIGHTS" --out social-posts.json)
+          if [ -n "$PREVIOUS" ]; then args+=(--previous-revision "$PREVIOUS"); else args+=(--previous-scrape); fi
+          # A scheduled run after a failed scrape must not repeat last week's posts.
+          if [ "$SCHEDULED" = "true" ]; then args+=(--max-age-days 4); fi
+          uv run --frozen python scripts/social_post.py "${args[@]}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: social-posts-${{ github.run_number }}
+          path: social-posts.json
+          if-no-files-found: ignore
+          retention-days: 90

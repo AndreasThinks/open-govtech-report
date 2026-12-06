@@ -176,6 +176,10 @@ uv run streamlit run app.py
 
 `src/govtech_scraper/forges.py` reads government GitLab and Forgejo/Gitea servers (OpenCoDE, code.overheid.nl, code.europa.eu, ADULLACT, US agencies) through their public APIs, configured in `forge_hosts.yaml`, plus accepted community submissions of single accounts on shared servers (gitlab.com, Codeberg; `submissions.py`). Owners are stored host-qualified (`gitlab.com/group`), copies of indexed repos are skipped, and personal namespaces are skipped by default. Runs in the weekly pipeline after the GitHub scrape (`forges --allow-host-failures`, never blocking publication). Classification reads GitHub repos only (`CLASSIFIABLE` in `db.py`). CLI: `uv run govtech-scraper forges`. See `docs/forges.md`.
 
+## Social bot
+
+`src/govtech_scraper/social/` posts a weekly digest, new places and government bodies, and novel new projects to Mastodon and Bluesky on Mondays after the weekly scrape (`scripts/social_post.py`, workflow `social-post.yml`, kept out of `scrape-and-publish.yml` because it may call an LLM). It diffs the parquet export after the latest scrape against the dataset commit before it. Dry run unless the `SOCIAL_POSTING_ENABLED` variable is `true`. See `docs/social-bot.md`.
+
 ## Public API and MCP
 
 `src/govtech_scraper/api/` serves a read-only REST API (`/v1/...`) and MCP tools (`/mcp/`) from one query layer (`queries.py`). Needs `uv sync --extra api`. Run with `govtech-scraper serve-api` or `serve-mcp` (stdio). Free hosting: `spaces/api/` Docker Space. See `docs/api.md`.
