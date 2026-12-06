@@ -733,12 +733,13 @@ class Insights:
         def build() -> list[dict]:
             cur = self.catalogue.current_predicate()
             with self.catalogue._connect() as conn:
-                parents = {
-                    f"{r['owner']}/{r['name']}".lower(): r
-                    for r in conn.execute(
-                        f"SELECT owner, name, country FROM repositories WHERE {cur} AND fork = 0"
-                    )
-                }
+                # GitHub forks name their parent "owner/name"; other forges give its URL.
+                parents = {}
+                for r in conn.execute(
+                    f"SELECT owner, name, country, html_url FROM repositories WHERE {cur} AND fork = 0"
+                ):
+                    parents[f"{r['owner']}/{r['name']}".lower()] = r
+                    parents[r["html_url"].lower()] = r
                 forks = conn.execute(
                     f"""SELECT owner, name, country, fork_source, created_at FROM repositories
                         WHERE {cur} AND fork = 1 AND fork_source IS NOT NULL"""

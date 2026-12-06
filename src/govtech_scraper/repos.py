@@ -28,6 +28,10 @@ MAX_CONCURRENT = 20
 # Owner names can repeat on other forges (see forges.py); scope owner updates to GitHub.
 GITHUB_URL_PATTERN = "https://github.com/%"
 
+GRAPHQL_URL = "https://api.github.com/graphql"
+# Repositories per GraphQL request when looking up fork parents.
+PARENT_BATCH = 50
+
 
 class AccountNotFound(Exception):
     """A confirmed HTTP 404, distinct from network or permission failure."""
@@ -105,6 +109,73 @@ async def _fetch_page(
             return data, next_url
 
 
+async def _query_parents(
+    session: aiohttp.ClientSession, headers: dict[str, str], repos: list[Repository]
+) -> dict[str, str]:
+    """One GraphQL request: html_url -> parent "owner/name" for each fork that has one."""
+    params = ", ".join(f"$o{i}: String!, $n{i}: String!" for i in range(len(repos)))
+    fields = " ".join(
+        f"r{i}: repository(owner: $o{i}, name: $n{i}) {{ parent {{ nameWithOwner }} }}"
+        for i in range(len(repos))
+    )
+    variables = {}
+    for i, repo in enumerate(repos):
+        variables[f"o{i}"], variables[f"n{i}"] = repo.owner, repo.name
+    async with RATE_LIMITER:
+        async with session.post(
+            GRAPHQL_URL,
+            headers=headers,
+            json={"query": f"query({params}) {{ {fields} }}", "variables": variables},
+        ) as resp:
+            if resp.status != 200:
+                raise RuntimeError(f"GitHub GraphQL error: {resp.status}")
+            body = await resp.json()
+    # A missing or private repository errors only its own alias; the rest still answer.
+    data = (body or {}).get("data") or {}
+    found = {}
+    for i, repo in enumerate(repos):
+        parent = ((data.get(f"r{i}") or {}).get("parent") or {}).get("nameWithOwner")
+        if parent:
+            found[repo.html_url] = parent
+    return found
+
+
+async def _fill_fork_parents(
+    session: aiohttp.ClientSession, headers: dict[str, str], db: Database, repos: list[Repository]
+) -> None:
+    """Set fork_source on forks. The repository list omits the parent, so it is
+    carried over from the stored row or, for new forks, looked up in batches.
+
+    Best effort: a failed lookup leaves fork_source empty and the next run retries.
+    """
+    forks = [r for r in repos if r.fork and not r.fork_source]
+    if not forks:
+        return
+    stored = {
+        row[0]: row[1]
+        for row in db.conn.execute(
+            f"SELECT html_url, fork_source FROM repositories WHERE fork_source IS NOT NULL "
+            f"AND html_url IN ({','.join('?' for _ in forks)})",
+            [r.html_url for r in forks],
+        )
+    }
+    missing = []
+    for repo in forks:
+        if repo.html_url in stored:
+            repo.fork_source = stored[repo.html_url]
+        else:
+            missing.append(repo)
+    for start in range(0, len(missing), PARENT_BATCH):
+        batch = missing[start:start + PARENT_BATCH]
+        try:
+            found = await _query_parents(session, headers, batch)
+        except Exception as exc:  # noqa: BLE001 - parents are best effort
+            logger.warning("Fork parent lookup failed (%s)", type(exc).__name__)
+            continue
+        for repo in batch:
+            repo.fork_source = found.get(repo.html_url)
+
+
 async def fetch_repos_for_account(
     session: aiohttp.ClientSession,
     auth: GitHubAuth,
@@ -143,6 +214,8 @@ async def fetch_repos_for_account(
             raise RuntimeError('Invalid pagination origin')
         url = next_url
         params = None  # params only on first request; next_url has them
+
+    await _fill_fork_parents(session, headers, db, repos)
 
     if repos:
         logger.debug(f"{account.username}: {len(repos)} repos")
