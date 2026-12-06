@@ -207,6 +207,8 @@ table.list{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-num
 .prose pre{padding:12px;overflow-x:auto}
 .foot{padding-block:22px 48px;display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between;font-size:14px;color:var(--muted)}
 .fcol{display:grid;gap:6px;max-width:60ch}
+.social a{white-space:nowrap}
+.sico{width:1em;height:1em;vertical-align:-.125em;margin-right:.3em}
 .fnav{display:flex;flex-wrap:wrap;gap:4px 14px}
 #status{font-size:13px}
 /* sponsor slot */
