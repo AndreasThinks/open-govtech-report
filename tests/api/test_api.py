@@ -191,3 +191,16 @@ def test_sources_lists_each_source_with_counts(client):
     assert by["government-github"]["repos"] == sum(s["repos"] for s in body["sources"])
     hosts = {h["host"] for h in by["government-servers"]["servers"]}
     assert "gitlab.opencode.de" in hosts and "gitlab.softwarelibre.gob.bo" in hosts
+
+
+def test_reuse_counts_github_and_other_forge_forks(classified_db):
+    import sqlite3
+    with sqlite3.connect(classified_db) as conn:
+        conn.execute("UPDATE repositories SET fork=1, fork_source='France-Data/cadastre' WHERE owner='uk-gov'")
+        # Forks on other forges name their parent by URL.
+        conn.execute("UPDATE repositories SET fork=1, fork_source='https://github.com/france-data/cadastre' WHERE owner='us-gsa'")
+    with TestClient(create_app(Catalogue(classified_db))) as client:
+        reuse = client.get("/v1/reuse").json()
+    assert reuse["forks"] == 2 and reuse["cross_border_forks"] == 2 and reuse["accounts_reusing"] == 2
+    assert reuse["most_reused"][0]["full_name"] == "france-data/cadastre"
+    assert reuse["most_reused"][0]["reused_by_accounts"] == 2
