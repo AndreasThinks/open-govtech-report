@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from datetime import datetime
 from urllib.parse import quote
 
 from .changes import Changes, NewAccount
-from .novelty import Spotlight
+from .picks import Pick
 
 MAX_CHARS = 300
 HASHTAGS = "#GovTech #OpenSource"
@@ -23,8 +24,9 @@ def site_url() -> str:
 
 @dataclass(frozen=True)
 class Post:
-    kind: str  # digest | new_country | new_account | new_accounts_rollup | spotlight
+    kind: str  # digest | new_country | new_account | new_accounts_rollup | pick
     text: str
+    key: str = ""  # stable id within a week, so a re-run can skip what was already posted
 
     def __post_init__(self):
         if len(self.text) > MAX_CHARS:
@@ -120,35 +122,69 @@ def rollup(accounts: list[NewAccount]) -> Post:
     return Post("new_accounts_rollup", body + "\n" + tail)
 
 
-def spotlight(item: Spotlight) -> Post:
-    repo = item.repo
-    team = repo.owner.split("/")[-1]
-    head = f"✨ New government project: {repo.name}, from {team} ({repo.country})"
+def _team(title: str) -> tuple[str, str]:
+    owner, _, name = title.rpartition("/")
+    return owner.split("/")[-1], name
+
+
+def _since(day: str) -> str:
+    try:
+        when = datetime.fromisoformat(day[:10])
+    except ValueError:
+        return ""
+    return f" since {when.day} {when.strftime('%b')}"
+
+
+def pick_post(pick: Pick) -> Post:
+    """One "Worth a look" pick. The head says why it was picked, then the reason and evidence."""
+    team, name = _team(pick.title)
+    ev = pick.evidence or {}
+    note = ""
+    if pick.kind == "rising":
+        head = f"📈 Catching on: {name}, from {team} ({pick.country})"
+        note = (f"{_n(ev.get('stars_before', 0))} → {_n(ev.get('stars_now', pick.stars))} stars"
+                f"{_since(ev.get('since') or '')}.")
+    elif pick.kind == "reused":
+        by = ev.get("reused_by") or []
+        where = sorted({b.get("country") for b in by if b.get("country")})
+        head = f"🔁 Reused: {name}, from {team} ({pick.country})"
+        note = (f"Just forked by {_plural(len(by), 'other government account')}"
+                + (f" in {', '.join(where[:3])}." if where else "."))
+    else:
+        head = f"✨ New government project: {name}, from {team} ({pick.country})"
     if len(head) > 140:
-        head = f"✨ New government project from {repo.country}: {_clip(repo.name, 60)}"
-    return Post("spotlight", _fit(head, item.summary, repo.html_url))
+        head = head.split(":")[0] + f": {_clip(name, 60)} ({pick.country})"
+    room = MAX_CHARS - len(head) - len(pick.url) - 2 - (len(note) + 1 if note else 0)
+    body = _clip(pick.summary, max(room, 20)) + (f" {note}" if note else "")
+    return Post("pick", _fit(head, body, pick.url), key=f"pick:{pick.id}")
 
 
-def compose_posts(changes: Changes, spotlights: list[Spotlight], *, max_accounts: int = 3,
+def compose_posts(changes: Changes, picks: list[Pick], *, max_accounts: int = 3,
                   min_account_repos: int = 3) -> list[Post]:
-    """Digest first, then new places, new bodies (capped, rest rolled up), then spotlights."""
+    """Digest first, then new places, new bodies (capped, rest rolled up), then the picks.
+
+    New-body picks are not posted again: the new-body posts already cover them.
+    """
     posts: list[Post] = []
     if (d := digest(changes)) is not None:
-        posts.append(d)
+        posts.append(Post(d.kind, d.text, key="digest"))
 
     in_new_country = set()
     for country, accounts in changes.new_countries.items():
         accounts = [a for a in accounts if a.originals]
         if accounts:
-            posts.append(new_country(country, accounts))
+            p = new_country(country, accounts)
+            posts.append(Post(p.kind, p.text, key=f"new_country:{country}"))
             in_new_country.update(a.account for a in accounts)
 
     notable = [a for a in changes.new_accounts
                if a.account not in in_new_country and len(a.originals) >= min_account_repos]
     for account in notable[:max_accounts]:
-        posts.append(new_account(account))
+        p = new_account(account)
+        posts.append(Post(p.kind, p.text, key=f"new_account:{account.account}"))
     if len(notable) > max_accounts:
-        posts.append(rollup(notable[max_accounts:]))
+        p = rollup(notable[max_accounts:])
+        posts.append(Post(p.kind, p.text, key="new_accounts_rollup"))
 
-    posts.extend(spotlight(s) for s in spotlights)
+    posts.extend(pick_post(p) for p in picks if p.kind != "new_body" and not p.hidden)
     return posts

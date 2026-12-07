@@ -17,12 +17,13 @@ moved to paths automatically.
 
 | Path | What it shows |
 | --- | --- |
-| `/` | Headline numbers, themes treemap (size = repos, colour = pace against the index), repos over time, status breakdown, emerging / cooling / one-team lists with trends, breadth-against-pace chart, countries, newest notable repos |
+| `/` | Headline numbers, three "Worth a look" picks, themes treemap (size = repos, colour = pace against the index), repos over time, status breakdown, emerging / cooling / one-team lists with trends, breadth-against-pace chart, countries, newest notable repos |
 | `/themes`, `/theme/{id}` | Every COFOG domain and tag; one theme with new repos per month, countries, adopters, teams to talk to, related tags, an RSS feed and repo lists |
 | `/countries`, `/country/{id}` | Registry labels grouped by country and level of government; one label's theme mix against the index, active accounts, languages and cross-border reuse |
 | `/account/{owner}` | One GitHub account: themes, languages, reuse in both directions, top and recent repos |
 | `/repos`, `/repo/{owner}/{name}` | Search (text, country, domain, tag, language, maintained only, forks, archived) with CSV download; one repo's classification, history, forks, README excerpt and badge |
-| `/week` | Notable new repos, fastest-growing themes, star movers, archived this week, RSS |
+| `/week` | This week's "Worth a look" picks, notable new repos, fastest-growing themes, star movers, archived this week, RSS |
+| `/highlights` | Every week's "Worth a look" picks (new ideas, rising, reused, new bodies), each with a one-line reason; feed at `/feeds/highlights.xml` |
 | `/reuse` | Government forks of other governments' code: flows and most reused repos |
 | `/compare` | Two labels or two themes side by side |
 | `/building-blocks` | Hand-picked components from `api/building_blocks.yaml`, with live figures |
@@ -61,6 +62,9 @@ overview's headline numbers and in About's Supporters section.
   monthly; weekly changes come only from newly classified repos.
 - **Notable** means a description, some content and a push after the creation day. Lists of new
   repos, the week page and feeds show only notable repos, which hides empty placeholders.
+- **Worth a look** picks are made weekly by the social bot's job and read from its ledger on
+  the `highlights` branch (`/v1/highlights`); see [social-bot.md](social-bot.md). If the
+  ledger cannot be fetched, the picks are simply not shown.
 - **Countries** split each registry label into country and level of government
   (`api/places.py`).
 - **Reuse** counts forks by one government account of another account's original repo.

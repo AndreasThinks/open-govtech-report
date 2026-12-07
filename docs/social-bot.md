@@ -19,23 +19,51 @@ At most about eight posts, in this order, each under 300 characters (Bluesky's l
    each) get a post of their own, linking to their Index page. Any others are rolled into one
    "Also new this week" post. On GitLab-style forges a body is the host and top-level group,
    so a new subgroup of a known body does not count.
-4. **Novel new projects (spotlights), three by default.** Not the busiest repos: new ideas.
-   Candidates are originals that first appeared this week, were created in the last 60 days,
-   have a real description and content, and do not have a boilerplate name (`terraform`,
-   `docs`, `demo`, `website`...) or a name three or more accounts already use. They are ranked
-   by how unusual their description is against the whole index. If `OPENROUTER_API_KEY` is
-   set, one LLM call (`anthropic/claude-haiku-5.5`, override with `SOCIAL_LLM_MODEL`; well
-   under a cent) reads the top 30, picks up to three that look like genuinely new ideas for
-   government, and writes a plain-English one-line summary (translating where needed).
-   Without the key, or if the call fails, the top heuristic picks are posted with their own
-   descriptions.
+4. **Worth a look picks.** Up to seven repos, each with a one-line reason (see below). New
+   government bodies are already covered by step 3, so they are not posted twice.
+
+## Worth a look picks
+
+Each week the job builds a short list of picks that the site shows on the homepage, at the top
+of `/week` and on `/highlights` (with a feed at `/feeds/highlights.xml`), and the bot posts.
+Code: `social/picks.py`. Four kinds, from different signals:
+
+| Kind | Rule | At most |
+| --- | --- | --- |
+| New idea | First appeared this week, created in the last 60 days, real description and content, not a boilerplate or widely reused name, ranked by how unusual its description is | 3 |
+| Rising | Original, not archived, created in the last 18 months, at least 5 stars gained since the scrape about four weeks earlier, ranked by gain against starting size (so +18 from 2 beats +100 from 5,000); lists of links are skipped | 2 |
+| Reused | An original that a different government account forked this week (a subgroup forking its own group's code does not count) | 2 |
+| New body | A new government account with at least three original repos | 1 |
+
+Rising and reused picks are not repeated within eight weeks. If `OPENROUTER_API_KEY` is set,
+one LLM call (`anthropic/claude-haiku-5.5`, override with `SOCIAL_LLM_MODEL`; well under a cent)
+reads the new, rising and reused candidates together, keeps only real public-sector work, and
+writes a plain-English reason for each pick (translating where needed). Without the key, or if
+the call fails, the top heuristic candidates are used with their own descriptions.
+
+## The highlights ledger
+
+Every run that passes the safety checks saves `highlights.json` to the repository's
+`highlights` branch: each week's picks and every post sent, with its links. The site reads it
+from `raw.githubusercontent.com` (set `GOVTECH_HIGHLIGHTS_URL` to read another copy) and caches
+it for 15 minutes.
+
+- **No reposts.** A week's picks are built once and reused by later runs (`--rebuild-picks` to
+  redo them), and a post already sent to a network is never sent there again. A network that
+  failed is retried on the next run.
+- **Dry runs save picks too**, so a manual dry run before the scheduled one shows exactly what
+  will be posted and puts the picks on the site.
+- **Pulling a pick.** Edit `highlights.json` on the `highlights` branch and set
+  `"hidden": true` on the pick. It disappears from the site within 15 minutes and is never
+  posted. A rebuild keeps the flag.
 
 Safety: nothing is sent unless posting is switched on **and** credentials are set; if the diff
 looks wrong (empty previous snapshot, or more than 25% of the index "new") or, on the
 schedule, the latest scrape is more than four days old (so a failed scrape never repeats last
 week's posts), it posts nothing;
 one network failing does not stop the other; the step never fails the pipeline. Every run
-writes the posts to `social-posts.json`, kept as a run artifact for 90 days. Mastodon posts
+writes the posts to `social-posts.json`, kept as a run artifact for 90 days, and records them
+in the highlights ledger. Mastodon posts
 carry an idempotency key, so a retried run within the hour cannot double-post there.
 
 ## Setup

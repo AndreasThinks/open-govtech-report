@@ -1,7 +1,11 @@
 """Post what the latest scrape found to Mastodon and Bluesky.
 
-Compares the dataset after the latest weekly scrape with the dataset before it, then posts a
-weekly digest, alerts for new places and government bodies, and a few novel new projects.
+Compares the dataset after the latest weekly scrape with the dataset before it, builds the
+week's "Worth a look" picks (new ideas, rising, reused, new bodies) into the highlights ledger,
+then posts a weekly digest, alerts for new places and government bodies, and the picks.
+
+The ledger (``--ledger``) records each week's picks and every post sent. A week's picks are
+built once and reused by later runs, and a post already sent is never sent again.
 
 Dry run is the default. It posts only with ``--live`` (or ``SOCIAL_POSTING_ENABLED=true``)
 and at least one network's credentials set; see docs/social-bot.md.
@@ -29,11 +33,13 @@ from pathlib import Path
 from govtech_scraper.social.changes import (
     compute_changes,
     download_parquet,
+    earlier_scrape_revision,
     load_rows,
     previous_scrape_revision,
 )
 from govtech_scraper.social.compose import compose_posts
-from govtech_scraper.social.novelty import pick_spotlights
+from govtech_scraper.social.ledger import Ledger
+from govtech_scraper.social.picks import QUOTA, build_picks
 from govtech_scraper.social.posters import DryRunPoster, posters_from_env
 
 
@@ -54,7 +60,16 @@ def main(argv: list[str] | None = None) -> int:
                         help="Use the dataset commit from before the latest weekly scrape")
     parser.add_argument("--current", help="Parquet export of this run")
     parser.add_argument("--current-revision", help="Dataset commit of this run")
-    parser.add_argument("--spotlights", type=int, default=3, help="Novel projects to post")
+    parser.add_argument("--earlier", help="Parquet export about four weeks back (for rising)")
+    parser.add_argument("--earlier-revision",
+                        help="Dataset commit about four weeks back (default: found automatically "
+                             "when a current revision is given)")
+    parser.add_argument("--spotlights", type=int, default=QUOTA["new"],
+                        help="Novel new projects to pick")
+    parser.add_argument("--ledger", default="highlights.json",
+                        help="Highlights ledger to read and update (picks and sent posts)")
+    parser.add_argument("--rebuild-picks", action="store_true",
+                        help="Rebuild this week's picks even if the ledger already has them")
     parser.add_argument("--max-accounts", type=int, default=3,
                         help="New government bodies posted one by one; the rest are rolled up")
     parser.add_argument("--no-llm", action="store_true", help="Skip the LLM novelty judge")
@@ -75,11 +90,22 @@ def main(argv: list[str] | None = None) -> int:
         if not args.previous_revision:
             raise SystemExit("Could not find the dataset commit before the latest scrape")
         print(f"Previous scrape state: {args.previous_revision}")
+    earlier_as_of = ""
+    if args.current_revision and not (args.earlier or args.earlier_revision):
+        found = earlier_scrape_revision(token)
+        if found:
+            args.earlier_revision, earlier_as_of = found
+            print(f"Rising baseline: {args.earlier_revision} (scrape {earlier_as_of[:10]})")
     with tempfile.TemporaryDirectory() as workdir:
         previous = _load(args.previous, args.previous_revision, workdir, token,
                          current_only=False)
         current = _load(args.current, args.current_revision, workdir, token,
                         current_only=True)
+        earlier = None
+        if args.earlier or args.earlier_revision:
+            earlier = _load(args.earlier, args.earlier_revision, workdir, token,
+                            current_only=False)
+            earlier_as_of = earlier_as_of or max((r.last_scraped for r in earlier), default="")
     changes = compute_changes(previous, current)
 
     reason = changes.suspicious
@@ -93,9 +119,26 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.out).write_text(json.dumps({"skipped": reason}, indent=2) + "\n")
         return 0
 
-    spotlights = pick_spotlights(changes, args.spotlights, use_llm=not args.no_llm)
-    posts = compose_posts(changes, spotlights, max_accounts=args.max_accounts)
-    print(f"{len(changes.new_originals)} new original repos, {len(changes.new_accounts)} new "
+    ledger = Ledger.load(args.ledger)
+    week = ledger.week(changes.as_of)
+    if week is None or args.rebuild_picks:
+        picks, method = build_picks(
+            changes, earlier, earlier_as_of=earlier_as_of,
+            quota={"new": args.spotlights},
+            exclude=ledger.recently_featured(changes.as_of) if changes.as_of else set(),
+            use_llm=not args.no_llm,
+        )
+        week = ledger.add_week(changes.as_of, picks, method)
+        print(f"Built {len(picks)} picks ({method}) for the week of {week['week_of']}.")
+    else:
+        print(f"Using the {len(week['picks'])} picks already in the ledger for {week['week_of']}.")
+    ledger.save(args.ledger)
+    picks = Ledger.picks(week)
+    for pick in picks:
+        print(f"  [{pick.kind}] {pick.title}: {pick.summary}")
+
+    posts = compose_posts(changes, picks, max_accounts=args.max_accounts)
+    print(f"\n{len(changes.new_originals)} new original repos, {len(changes.new_accounts)} new "
           f"accounts, {len(changes.new_countries)} new places; {len(posts)} posts.\n")
 
     live = args.live or os.getenv("SOCIAL_POSTING_ENABLED", "").lower() in ("1", "true", "yes")
@@ -105,21 +148,30 @@ def main(argv: list[str] | None = None) -> int:
     if not posters:
         posters = [DryRunPoster()]
 
-    record = {"dry_run": isinstance(posters[0], DryRunPoster), "posts": []}
-    failures = 0
-    for i, post in enumerate(posts):
+    dry_run = isinstance(posters[0], DryRunPoster)
+    record = {"dry_run": dry_run, "posts": []}
+    failures = sent_any = 0
+    for post in posts:
+        targets = [p for p in posters if dry_run or p.name not in Ledger.sent_to(week, post.key)]
+        if not targets:
+            print(f"--- {post.kind}: already posted, skipping\n")
+            continue
+        if sent_any and not dry_run:
+            time.sleep(args.pause)
         print(f"--- {post.kind} ({len(post.text)} chars)\n{post.text}\n")
         sent = {}
-        for poster in posters:
+        for poster in targets:
             try:
                 sent[poster.name] = poster.post(post.text)
             except Exception as exc:  # noqa: BLE001 - one network failing must not stop the other
                 failures += 1
                 sent[poster.name] = f"FAILED: {type(exc).__name__}: {exc}"
                 print(f"    {poster.name} failed: {type(exc).__name__}: {exc}", file=sys.stderr)
-        record["posts"].append({"kind": post.kind, "text": post.text, "sent": sent})
-        if not record["dry_run"] and i + 1 < len(posts):
-            time.sleep(args.pause)
+        sent_any += 1
+        record["posts"].append({"kind": post.kind, "key": post.key, "text": post.text, "sent": sent})
+        if not dry_run:
+            Ledger.record(week, post.key, post.kind, post.text, sent)
+            ledger.save(args.ledger)  # after every post, so a crash cannot cause a repost
 
     Path(args.out).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
     return 1 if failures else 0

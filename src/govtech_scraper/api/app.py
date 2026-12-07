@@ -17,14 +17,20 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from .insights import Insights
 from .mcp_tools import build_mcp
+from .highlights import Highlights
 from .pages import add_site_routes
 from .queries import MAX_LIMIT, SORTS, Catalogue
 
 SITE_DIR = Path(__file__).resolve().parent.parent / "site"
 
 
-def create_app(catalogue: Catalogue | None = None, site_dir: Path | None = SITE_DIR) -> FastAPI:
+def create_app(
+    catalogue: Catalogue | None = None,
+    site_dir: Path | None = SITE_DIR,
+    highlights: Highlights | None = None,
+) -> FastAPI:
     catalogue = catalogue or Catalogue()
+    highlights = highlights or Highlights()
     insights = Insights(catalogue)
     mcp = build_mcp(catalogue, insights)
     # Stateless JSON responses: no sessions to keep on a small free host, and any client can call it.
@@ -164,6 +170,10 @@ def create_app(catalogue: Catalogue | None = None, site_dir: Path | None = SITE_
     def week():
         return insights.week()
 
+    @app.get("/v1/highlights", summary='Weekly "Worth a look" picks, newest week first')
+    def get_highlights():
+        return highlights.get()
+
     @app.get("/v1/practice", summary="Open-source practice signals by registry label")
     def practice():
         return insights.practice()
@@ -191,7 +201,7 @@ def create_app(catalogue: Catalogue | None = None, site_dir: Path | None = SITE_
     app.mount("/mcp", mcp_app)
     if site_dir and (site_dir / "index.html").exists():
         # Page paths, feeds, badges and the sitemap come before the static mount at "/".
-        add_site_routes(app, catalogue, insights, site_dir)
+        add_site_routes(app, catalogue, insights, site_dir, highlights)
         app.mount("/", StaticFiles(directory=site_dir, html=True), name="site")
     else:
 

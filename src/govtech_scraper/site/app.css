@@ -391,3 +391,17 @@ table.cmp{min-width:480px}
 .about ul.sources > li > small { display: block; color: var(--muted); }
 .about ul.sources > li p { margin: 6px 0 0; }
 .about ul.sources ul { margin: 6px 0 0; font-size: .92em; }
+
+/* Worth a look: weekly picks */
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.pick{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-width:0}
+.pick a{font:600 14.5px var(--mono);text-decoration:none;overflow-wrap:anywhere}
+.pick p{margin:0;font-size:14px;color:var(--ink);flex:1;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.pick small{color:var(--muted);font-size:12.5px}
+.pick .pk{align-self:flex-start;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:3px;background:var(--mid);color:var(--ink)}
+.pick.k-new .pk{background:var(--cobalt);color:var(--cobalt-ink)}
+.pick.k-rising .pk{background:var(--hot);color:var(--bg)}
+.pick.k-reused .pk{background:var(--ok);color:var(--bg)}
+.pweek+.pweek{margin-top:28px}
+.thead .more{white-space:nowrap;margin-top:0}
+.thead h2{margin:0}

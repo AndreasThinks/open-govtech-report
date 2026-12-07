@@ -33,6 +33,7 @@ class Repo:
     created_at: str = ""
     pushed_at: str = ""
     last_scraped: str = ""
+    fork_source: str = ""
 
     @property
     def host(self) -> str:
@@ -139,6 +140,7 @@ def load_rows(path: str | Path, *, current_only: bool = True) -> list[Repo]:
                 created_at=row.get("created_at") or "",
                 pushed_at=row.get("pushed_at") or "",
                 last_scraped=row.get("last_scraped") or "",
+                fork_source=row.get("fork_source") or "",
             )
         )
     return out
@@ -191,18 +193,19 @@ def compute_changes(previous: list[Repo], current: list[Repo]) -> Changes:
     )
 
 
-def previous_scrape_revision(token: str | None = None, max_commits: int = 60) -> str | None:
-    """The newest dataset commit published before the latest weekly scrape.
+def scrape_commits(token: str | None = None, max_commits: int = 150):
+    """Yield ``(commit_id, scrape_timestamp)`` for the newest dataset commit of each scrape.
 
-    Daily tagging commits keep the scrape timestamp of the scrape they build on, so walking back
-    until ``scrape_timestamp`` changes finds the state the latest scrape started from.
+    Daily tagging commits keep the scrape timestamp of the scrape they build on, so the first
+    commit seen with a new ``scrape_timestamp`` (walking back from the newest) is the latest
+    published state of that scrape.
     """
     import json
     import urllib.request
 
     from huggingface_hub import HfApi
 
-    latest = None
+    seen: set[str] = set()
     commits = HfApi(token=token).list_repo_commits(DATASET, repo_type="dataset")
     for commit in commits[:max_commits]:
         url = f"https://huggingface.co/datasets/{DATASET}/resolve/{commit.commit_id}/data/manifest.json"
@@ -213,8 +216,30 @@ def previous_scrape_revision(token: str | None = None, max_commits: int = 60) ->
                 stamp = json.load(response).get("scrape_timestamp")
         except Exception:  # noqa: BLE001 - commits without a manifest are skipped
             continue
+        if stamp and stamp not in seen:
+            seen.add(stamp)
+            yield commit.commit_id, stamp
+
+
+def previous_scrape_revision(token: str | None = None, max_commits: int = 60) -> str | None:
+    """The newest dataset commit published before the latest weekly scrape."""
+    for i, (commit_id, _) in enumerate(scrape_commits(token, max_commits)):
+        if i == 1:
+            return commit_id
+    return None
+
+
+def earlier_scrape_revision(token: str | None = None, *, min_days: float = 26,
+                            max_commits: int = 150) -> tuple[str, str] | None:
+    """The newest scrape at least ``min_days`` older than the latest one: the baseline for
+    "rising" (stars gained over about four weeks). Returns ``(commit_id, scrape_timestamp)``."""
+    from datetime import datetime, timedelta
+
+    latest = None
+    for commit_id, stamp in scrape_commits(token, max_commits):
+        when = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
         if latest is None:
-            latest = stamp
-        elif stamp != latest:
-            return commit.commit_id
+            latest = when
+        elif latest - when >= timedelta(days=min_days):
+            return commit_id, stamp
     return None

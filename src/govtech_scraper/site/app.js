@@ -133,6 +133,8 @@
     country: slug => state.live ? get(`/v1/countries/${enc(slug)}`).catch(e => e.status === 404 ? null : Promise.reject(e)) : needsLive(),
     account: owner => state.live ? get(`/v1/accounts/${encPath(owner)}`).catch(e => e.status === 404 ? null : Promise.reject(e)) : needsLive(),
     week: () => state.live ? get("/v1/week") : needsLive(),
+    // Picks come from the social bot's weekly ledger; a failed fetch just hides them.
+    highlights: () => state.highlights ||= (state.live ? get("/v1/highlights") : Promise.resolve(null)).catch(() => null).then(h => h && Array.isArray(h.weeks) ? h : { available: false, weeks: [] }),
     reuse: () => state.live ? get("/v1/reuse") : needsLive(),
     practice: () => state.live ? get("/v1/practice") : needsLive(),
     blocks: () => state.live ? get("/v1/building-blocks") : needsLive(),
@@ -592,6 +594,48 @@
     return "/feeds/repos.xml" + (String(q) ? "?" + q : "");
   }
 
+  // ------------------------------------------------------------------ worth a look
+  // Weekly picks: new ideas, young repos catching on, code another government just reused, and
+  // new government bodies, each with a one-line reason.
+  const PICK_KIND = { new: "New idea", rising: "Rising", reused: "Reused", new_body: "New government body" };
+  function pickHref(p) {
+    try { const u = new URL(p.url); if (/govtechindex\.cloud$/.test(u.host) || u.host === location.host) return "#" + u.pathname; } catch (e) { /* not a URL */ }
+    return p.url;
+  }
+  function pickWhy(p) {
+    const ev = p.evidence || {};
+    if (p.kind === "rising") return `${num(ev.stars_before)} → ${num(ev.stars_now ?? p.stars)} stars${ev.since ? ` since ${date(ev.since)}` : ""}`;
+    if (p.kind === "reused") { const by = ev.reused_by || []; return `Forked by ${by.slice(0, 2).map(b => esc(b.account.split("/").pop()) + (b.country ? ` (${esc(b.country)})` : "")).join(", ")}${by.length > 2 ? ` and ${by.length - 2} more` : ""}`; }
+    if (p.kind === "new_body") return `${num(ev.repos)} public repositories`;
+    return p.created_at ? `Created ${ago(p.created_at)}` : "New this week";
+  }
+  function pickCard(p) {
+    const ext = !pickHref(p).startsWith("#");
+    return `<div class="pick k-${esc(p.kind)}"><span class="pk">${esc(PICK_KIND[p.kind] || p.label || "")}</span>
+      <a href="${esc(pickHref(p))}"${ext ? ' rel="noopener"' : ""}>${esc(p.title)}</a>
+      <p>${esc(p.summary || p.description || "")}</p>
+      <small>${esc(p.country || "")} · ${p.kind === "reused" ? pickWhy(p) : esc(pickWhy(p))}</small></div>`;
+  }
+  // Three for the homepage: one of each kind first, so the strip is a mix.
+  function pickMix(picks, n = 3) {
+    const out = [], kinds = new Set();
+    for (const p of picks) if (!kinds.has(p.kind) && out.length < n) { kinds.add(p.kind); out.push(p); }
+    for (const p of picks) if (!out.includes(p) && out.length < n) out.push(p);
+    return out;
+  }
+  async function fillPicks(id, { mix = 0 } = {}) {
+    const box = document.getElementById(id);
+    if (!box) return;
+    const h = await data.highlights(), week = h.weeks[0];
+    if (!week || !document.body.contains(box)) return;
+    const picks = mix ? pickMix(week.picks, mix) : week.picks;
+    box.querySelector(".picks").innerHTML = picks.map(pickCard).join("");
+    const when = box.querySelector("[data-week]");
+    if (when) when.textContent = date(week.week_of);
+    fixLinks(box);
+    box.hidden = false;
+  }
+
   // ------------------------------------------------------------------ sponsor slot
   const LOGO_FALLBACK = name => `<span class="spmark" aria-hidden="true">${esc(name.slice(0, 1))}</span>`;
   function sponsorMark(sp) {
@@ -632,6 +676,12 @@
       </div>
     </div></section>
     ${sp ? `<div class="pad"><div class="in herocredit"><div class="spon">Supported by ${sponsorMark(sp)}</div></div></div>` : ""}
+
+    <section class="sec pad" id="homepicks" hidden><div class="in">
+      <div class="thead"><h2>Worth a look this week</h2><a class="more" href="#/highlights">All picks →</a></div>
+      <p class="sub">Picked from the scrape of <span data-week></span>: new ideas, young projects catching on, and code another government has just reused.</p>
+      <div class="picks"></div>
+    </div></section>
 
     <section class="sec pad"><div class="in">
       <h2>Everything in the index</h2>
@@ -678,6 +728,7 @@
       </div>
       <nav class="ways" aria-label="More ways into the index">
         <a href="#/week"><b>This week</b><span>New repositories and themes on the move</span></a>
+        <a href="#/highlights"><b>Worth a look</b><span>Each week's picks, with why they matter</span></a>
         <a href="#/reuse"><b>Reuse</b><span>Who forks whose code</span></a>
         <a href="#/building-blocks"><b>Building blocks</b><span>Components worth adopting</span></a>
         <a href="#/compare"><b>Compare</b><span>Two countries or themes side by side</span></a>
@@ -691,6 +742,7 @@
     document.getElementById("flow").innerHTML = F.map(f => `<li><span class="lbl">${f[0]}</span><span>${num(f[1])}</span><div class="bar"><i style="width:${f[1] / fmax * 100}%;background:${f[2]}"></i></div></li>`).join("") +
       `<li><small>${num(tl[tl.length - 1].total - yearAgo.total)} more original repositories than a year ago.</small></li>`;
     breadth(document.getElementById("mm"));
+    fillPicks("homepicks", { mix: 3 });
   }
 
   function pageThemes() {
@@ -1238,8 +1290,13 @@
         <div class="stat"><b>${num(state.overview.totals.new_30d)}</b><small>new in 30 days</small></div>
       </div>
     </div></section>
+    <section class="sec pad" id="weekpicks" hidden><div class="in">
+      <div class="thead"><h2>Worth a look</h2><a class="more" href="#/highlights">Earlier weeks →</a></div>
+      <p class="sub">This week's picks, each with a one-line reason. <span class="mono">New idea</span> is a project that looks genuinely new; <span class="mono">Rising</span> is a young repository gaining stars fast for its size; <span class="mono">Reused</span> means another government just forked it.</p>
+      <div class="picks"></div>
+    </div></section>
     <section class="sec pad"><div class="in"><div class="two">
-      <div class="card"><h3>New and worth a look</h3><p class="cap">${esc(w.definitions.notable)} Empty placeholders are hidden.</p>
+      <div class="card"><h3>New this week</h3><p class="cap">${esc(w.definitions.notable)} Empty placeholders are hidden.</p>
         ${w.notable.length ? w.notable.map(r => { const dom = r.domain && themeById(r.domain); return `<div class="newrow"><a href="${repoHref(r)}">${esc(r.full_name)}</a><span class="b">${esc(r.country)}</span><p>${esc(r.description)}</p><div class="meta">${dom ? `<a class="b co" href="${themeHref(dom.id)}">${esc(dom.name)}</a>` : ""}${r.language ? `<span class="b">${esc(r.language)}</span>` : ""}${licensed(r) ? `<span class="b ok">${esc(r.license)}</span>` : ""}<span class="b">${ago(r.created_at)}</span></div></div>`; }).join("") : '<p class="empty">Nothing notable was created this week.</p>'}
         ${hidden > 0 ? `<p class="cap" style="margin-top:10px">${num(hidden)} more new repositories had no description or code yet. <a href="#/repos?sort=newest&maintained=false">Show every new repository</a></p>` : ""}</div>
       <div class="stack">
@@ -1253,6 +1310,23 @@
           ${followBox("/feeds/week.xml", "Whole index")}${SOCIAL}</div>
       </div>
     </div></div></section>`;
+    fillPicks("weekpicks");
+  }
+
+  // ------------------------------------------------------------------ worth a look archive
+  async function pageHighlights() {
+    const h = await data.highlights();
+    app.innerHTML = `
+    <section class="phead pad"><div class="in">
+      <div class="crumb"><a href="#/">Overview</a> / Worth a look</div>
+      <h1>Worth a look</h1>
+      <p>Every week, a few repositories picked from the scrape: new ideas, young projects catching on, code another government has just reused, and new government bodies. Each comes with a one-line reason. The same picks are posted on Mastodon and Bluesky.</p>
+    </div></section>
+    <section class="sec pad"><div class="in">
+      ${h.weeks.length ? h.weeks.map(w => `<div class="pweek"><h2>Week of ${esc(date(w.week_of))}</h2><div class="picks">${w.picks.map(pickCard).join("")}</div></div>`).join("")
+        : `<p class="empty">${h.available ? "No picks yet." : "Picks are unavailable right now. Try again later."}</p>`}
+      <div class="card" style="margin-top:24px"><h3>Follow the picks</h3>${followBox("/feeds/highlights.xml", "Worth a look")}${SOCIAL}</div>
+    </div></section>`;
   }
 
   // ------------------------------------------------------------------ reuse
@@ -1605,6 +1679,7 @@
       else if (page === "country") await pageCountry(parts[1]);
       else if (page === "account") await pageAccount(parts.slice(1).join("/"));
       else if (page === "week") await pageWeek();
+      else if (page === "highlights") await pageHighlights();
       else if (page === "reuse") await pageReuse();
       else if (page === "compare") await pageCompare(query);
       else if (page === "building-blocks") await pageBlocks();

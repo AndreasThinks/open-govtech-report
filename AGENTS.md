@@ -178,7 +178,7 @@ uv run streamlit run app.py
 
 ## Social bot
 
-`src/govtech_scraper/social/` posts a weekly digest, new places and government bodies, and novel new projects to Mastodon and Bluesky on Mondays after the weekly scrape (`scripts/social_post.py`, workflow `social-post.yml`, kept out of `scrape-and-publish.yml` because it may call an LLM). It diffs the parquet export after the latest scrape against the dataset commit before it. Dry run unless the `SOCIAL_POSTING_ENABLED` variable is `true`. See `docs/social-bot.md`.
+`src/govtech_scraper/social/` posts a weekly digest, new places and government bodies, and novel new projects to Mastodon and Bluesky on Mondays after the weekly scrape (`scripts/social_post.py`, workflow `social-post.yml`, kept out of `scrape-and-publish.yml` because it may call an LLM). It diffs the parquet export after the latest scrape against the dataset commit before it, builds the week's "Worth a look" picks (`social/picks.py`: new ideas, rising, reused, new bodies) and keeps them with a record of every post sent in `highlights.json` on the `highlights` branch (`social/ledger.py`), which the site reads via `/v1/highlights` and which stops reposts. Dry run unless the `SOCIAL_POSTING_ENABLED` variable is `true`. See `docs/social-bot.md`.
 
 ## Public API and MCP
 

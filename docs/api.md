@@ -40,6 +40,7 @@ publication (`HfApi().restart_space(...)`).
 | `GET /v1/accounts/{owner}` | One GitHub account: themes, languages, reuse both ways, top and recent repos |
 | `GET /v1/reuse` | Government forks of other governments' code: flows between labels, most reused repos |
 | `GET /v1/week` | Latest scrape: notable new repos, archived repos, star movers, fastest-growing themes |
+| `GET /v1/highlights` | Weekly "Worth a look" picks, newest week first, each with its kind, a one-line reason and evidence (`available: false` when the ledger cannot be read) |
 | `GET /v1/practice` | Licence, description, topic and archive shares by label, plus licence families (`licences`) for the index and each label with 150+ maintained repositories |
 | `GET /v1/building-blocks` | Hand-picked components with live figures |
 | `GET /v1/sources` | Where accounts come from, why each source is trusted, with account and repo counts |
