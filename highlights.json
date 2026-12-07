@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-07T17:47:24+00:00",
+  "weeks": [
+    {
+      "week_of": "2026-12-06",
+      "scrape_timestamp": "2026-12-06T11:01:19.865620+00:00",
+      "built_at": "2026-12-07T17:46:00+00:00",
+      "method": "llm",
+      "picks": [
+        {
+          "id": "new:https://github.com/bcgov/forensic-code-auditor",
+          "kind": "new",
+          "key": "https://github.com/bcgov/forensic-code-auditor",
+          "title": "bcgov/forensic-code-auditor",
+          "country": "Canada",
+          "description": "Standalone APM skill for forensic business-logic auditing: authorization-data integrity, state-machine & concurrency invariants, tenant isolation, CI/release authority, and evidence-based findings with independent policy provenance. Supports modern stacks and legacy Oracle Forms/PL/SQL.",
+          "url": "https://www.govtechindex.cloud/repo/bcgov/forensic-code-auditor",
+          "source_url": "https://github.com/bcgov/forensic-code-auditor",
+          "stars": 0,
+          "language": "Python",
+          "created_at": "2026-12-01T17:28:39Z",
+          "evidence": {},
+          "score": 11.249,
+          "summary": "AI skill for auditing business logic (authorization, state, tenant isolation) in modern and legacy Oracle Forms code.",
+          "hidden": false
+        },
+        {
+          "id": "new:https://github.com/communitiesuk/caps",
+          "kind": "new",
+          "key": "https://github.com/communitiesuk/caps",
+          "title": "communitiesuk/caps",
+          "country": "U.K. Central",
+          "description": "Exploring teams of AI agents, each led by a 'Head of' one kind of work, that keep a software project in good shape with less of a person's attention.",
+          "url": "https://www.govtechindex.cloud/repo/communitiesuk/caps",
+          "source_url": "https://github.com/communitiesuk/caps",
+          "stars": 0,
+          "language": "Shell",
+          "created_at": "2026-12-04T13:10:51Z",
+          "evidence": {},
+          "score": 8.989,
+          "summary": "AI agent teams led by 'Head of' roles that maintain a software project with less human attention.",
+          "hidden": false
+        },
+        {
+          "id": "new:https://github.com/cds-snc/pqc-check-action",
+          "kind": "new",
+          "key": "https://github.com/cds-snc/pqc-check-action",
+          "title": "cds-snc/pqc-check-action",
+          "country": "Canada",
+          "description": "Checks if domains negotiate post-quantum key exchange",
+          "url": "https://www.govtechindex.cloud/repo/cds-snc/pqc-check-action",
+          "source_url": "https://github.com/cds-snc/pqc-check-action",
+          "stars": 0,
+          "language": "Python",
+          "created_at": "2026-12-04T15:14:49Z",
+          "evidence": {},
+          "score": 8.482,
+          "summary": "GitHub Action that checks whether domains negotiate post-quantum key exchange, to track migration readiness.",
+          "hidden": false
+        },
+        {
+          "id": "rising:https://github.com/nasa/earthdata-mcp",
+          "kind": "rising",
+          "key": "https://github.com/nasa/earthdata-mcp",
+          "title": "nasa/earthdata-mcp",
+          "country": "U.S. Federal",
+          "description": "An MCP (Model Context Protocol) server providing LLM agents with direct access to NASA's Common Metadata Repository (CMR).",
+          "url": "https://www.govtechindex.cloud/repo/nasa/earthdata-mcp",
+          "source_url": "https://github.com/nasa/earthdata-mcp",
+          "stars": 50,
+          "language": "Python",
+          "created_at": "2025-11-21T17:13:13Z",
+          "evidence": {
+            "stars_before": 43,
+            "stars_now": 50,
+            "since": "2026-11-08"
+          },
+          "score": 0.132,
+          "summary": "MCP server giving LLM agents direct search access to NASA's Common Metadata Repository of Earth science data.",
+          "hidden": false
+        },
+        {
+          "id": "rising:https://github.com/navikt/cplt",
+          "kind": "rising",
+          "key": "https://github.com/navikt/cplt",
+          "title": "navikt/cplt",
+          "country": "Norway",
+          "description": "Sandbox for AI coding agents. Runs Copilot CLI, Claude Code, OpenCode, Gemini CLI, Antigravity, Pi, goose or a plain shell inside a kernel-level sandbox, with git and gh guards and sandbox policy committed to the repository.",
+          "url": "https://www.govtechindex.cloud/repo/navikt/cplt",
+          "source_url": "https://github.com/navikt/cplt",
+          "stars": 154,
+          "language": "Rust",
+          "created_at": "2026-04-09T18:53:41Z",
+          "evidence": {
+            "stars_before": 143,
+            "stars_now": 154,
+            "since": "2026-11-08"
+          },
+          "score": 0.072,
+          "summary": "Kernel-level sandbox for running AI coding agents, with git and gh guards and sandbox policy stored in the repository.",
+          "hidden": false
+        },
+        {
+          "id": "new_body:IrishMarineInstitute",
+          "kind": "new_body",
+          "key": "IrishMarineInstitute",
+          "title": "IrishMarineInstitute",
+          "country": "Ireland",
+          "description": "Application Programming Interface to access the underlying data from Ireland's Integrated Digital Ocean",
+          "url": "https://www.govtechindex.cloud/account/IrishMarineInstitute",
+          "source_url": "https://github.com/IrishMarineInstitute",
+          "stars": 113,
+          "language": null,
+          "created_at": "",
+          "evidence": {
+            "repos": 90
+          },
+          "score": 90.0,
+          "summary": "90 public repos, including ido.api: Application Programming Interface to access the underlying data from Ireland's Integrated Digital Ocean",
+          "hidden": false
+        }
+      ],
+      "posts": {
+        "digest": {
+          "kind": "digest",
+          "text": "📦 This week in the Open GovTech Index: 572 new public repos from 136 government accounts in 21 places.\nBusiest: Canada (129), Ireland (122), U.K. Central (81).\nNow tracking 104,157 public repos across 75 places.\nhttps://www.govtechindex.cloud/week\n#GovTech #OpenSource",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117746274179087865",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n43vad2mgq2o"
+          },
+          "posted_at": "2026-12-07T17:46:01+00:00"
+        },
+        "new_account:IrishMarineInstitute": {
+          "kind": "new_account",
+          "text": "🏛️ New in the Open GovTech Index: IrishMarineInstitute (Ireland)\n90 public repos, most recently active: Marine-Heat-Waves.\nhttps://www.govtechindex.cloud/account/IrishMarineInstitute",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117746275553955425",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n43vawujbj2f"
+          },
+          "posted_at": "2026-12-07T17:46:22+00:00"
+        },
+        "new_account:Canadian-Geospatial-Platform": {
+          "kind": "new_account",
+          "text": "🏛️ New in the Open GovTech Index: Canadian-Geospatial-Platform (Canada)\n71 public repos, most recently active: geoview (Canadian Geospatial Platform Viewer / Visualiseur de la Plateforme Géospatiale Canadienne).\nhttps://www.govtechindex.cloud/account/Canadian-Geospatial-Platform",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117746276913056329",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n43vbknfcv2n"
+          },
+          "posted_at": "2026-12-07T17:46:42+00:00"
+        },
+        "new_account:CSOIreland": {
+          "kind": "new_account",
+          "text": "🏛️ New in the Open GovTech Index: CSOIreland (Ireland)\n32 public repos, most recently active: T4-SDK (The software development repository for Terminal Four in the CSO).\nhttps://www.govtechindex.cloud/account/CSOIreland",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117746278272912227",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n43vc6flqy2g"
+          },
+          "posted_at": "2026-12-07T17:47:03+00:00"
+        },
+        "new_accounts_rollup": {
+          "kind": "new_accounts_rollup",
+          "text": "Also new this week: dfo-mpo (Canada), bankofcanada (Canada), ECCC-CCCS (Canada).\nhttps://www.govtechindex.cloud/countries",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117746279629710258",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n43vcs5y3i2g"
+          },
+          "posted_at": "2026-12-07T17:47:24+00:00"
+        }
+      }
+    }
+  ]
+}
