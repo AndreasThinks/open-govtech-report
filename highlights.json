@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-07T17:47:24+00:00",
+  "updated_at": "2026-12-07T18:21:19+00:00",
   "weeks": [
     {
       "week_of": "2026-12-06",
@@ -166,6 +166,33 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n43vcs5y3i2g"
           },
           "posted_at": "2026-12-07T17:47:24+00:00"
+        },
+        "pick:new:https://github.com/bcgov/forensic-code-auditor": {
+          "kind": "pick",
+          "text": "✨ New government project: forensic-code-auditor, from bcgov (Canada)\nStandalone AI skill for forensic audits of business logic, covering authorization data, state machines and tenant isolation.\nhttps://github.com/bcgov/forensic-code-auditor",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117740061472698038",
+            "bluesky": "https://bsky.app/profile/govtechindex.bsky.social/post/3n3z4x3qzgj2c"
+          },
+          "posted_at": "2026-12-06T15:26:02.290507Z"
+        },
+        "pick:new:https://github.com/communitiesuk/caps": {
+          "kind": "pick",
+          "text": "✨ New government project: caps, from communitiesuk (U.K. Central)\nExperiments with teams of AI agents, each led by a 'Head of' one area of work, to keep a software project in good shape.\nhttps://github.com/communitiesuk/caps",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117740060129242916",
+            "bluesky": "https://bsky.app/profile/govtechindex.bsky.social/post/3n3z4wiekwj2g"
+          },
+          "posted_at": "2026-12-06T15:25:41.801160Z"
+        },
+        "pick:new:https://github.com/cds-snc/pqc-check-action": {
+          "kind": "pick",
+          "text": "✨ New government project: pqc-check-action, from cds-snc (Canada)\nChecks whether domains negotiate post-quantum key exchange.\nhttps://github.com/cds-snc/pqc-check-action",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117740062804844984",
+            "bluesky": "https://bsky.app/profile/govtechindex.bsky.social/post/3n3z4xp5d7t2l"
+          },
+          "posted_at": "2026-12-06T15:26:22.626866Z"
         }
       }
     }
