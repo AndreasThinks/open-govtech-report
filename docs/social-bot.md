@@ -4,6 +4,9 @@ A GitHub Actions job runs every day at 12:00 UTC. On Mondays, after the Sunday s
 compares the dataset after that scrape with the dataset commit just before it, builds the week's
 "Worth a look" picks, and posts the weekly news. From Tuesday to Sunday it posts the picks a
 few at a time, so followers see one or two posts a day instead of a burst on Monday.
+Scheduled runs use `--auto`: the first run that finds a new scrape without picks in the
+ledger does the weekly part, so a missed or late Monday run catches up the next day; every
+other run posts picks. Until the first weekly run, the site's picks are simply empty.
 
 Code: `src/govtech_scraper/social/`, runner `scripts/social_post.py`, workflow
 `.github/workflows/social-post.yml` (scheduled and manual). It is deliberately separate from

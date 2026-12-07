@@ -17,6 +17,7 @@ import logging
 import os
 import threading
 import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 
@@ -41,8 +42,13 @@ KIND_LABELS = {
 
 def fetch_url(url: str, timeout: float = 8.0) -> dict:
     request = urllib.request.Request(url, headers={"User-Agent": "open-govtech-index"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        body = response.read(MAX_BYTES + 1)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = response.read(MAX_BYTES + 1)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:  # no ledger yet: the first weekly run has not happened
+            return {"weeks": []}
+        raise
     if len(body) > MAX_BYTES:
         raise ValueError("highlights file is too large")
     return json.loads(body)

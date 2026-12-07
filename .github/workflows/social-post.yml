@@ -5,9 +5,10 @@ name: Social posts
 # scrape-and-publish.yml on purpose: the metadata pipeline uses no paid services, while this
 # job may make one small LLM call to pick novel projects.
 #
-# Scheduled daily at 12:00 UTC. Mondays (after the Sunday scrape, which often starts hours
-# late) build the week's picks and post the weekly news: digest, new places, new bodies.
-# Tuesday to Sunday post the picks a few at a time ("drip"), so they are all out by Sunday.
+# Scheduled daily at 12:00 UTC. The first run after a new scrape (normally Monday; the Sunday
+# scrape often starts hours late) builds the week's picks and posts the weekly news: digest,
+# new places, new bodies. Every other run posts the picks a few at a time ("drip"), so they
+# are all out by Sunday. A missed or late run catches up the next day.
 # Posts only when the SOCIAL_POSTING_ENABLED repository variable is "true"; otherwise dry run.
 # Manual runs: dry run unless "live" is ticked. Setup: docs/social-bot.md
 #
@@ -92,7 +93,9 @@ jobs:
           MODE: ${{ github.event.inputs.mode || 'weekly' }}
         run: |
           if [ "$SCHEDULED" = "true" ]; then
-            if [ "$(date -u +%u)" = "1" ]; then MODE=weekly; else MODE=drip; fi
+            # Weekly posts as soon as a new scrape has no picks (normally Monday, but a missed
+            # or late run catches up the next day); otherwise the next picks.
+            exec uv run --frozen python scripts/social_post.py --auto --ledger highlights.json --out social-posts.json
           fi
           echo "Mode: $MODE"
           if [ "$MODE" = "drip" ]; then
