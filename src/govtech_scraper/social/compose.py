@@ -150,6 +150,18 @@ def pick_post(pick: Pick) -> Post:
         head = f"🔁 Reused: {name}, from {team} ({pick.country})"
         note = (f"Just forked by {_plural(len(by), 'other government account')}"
                 + (f" in {', '.join(where[:3])}." if where else "."))
+    elif pick.kind == "followup":
+        as_ = {"new": "a new project", "rising": "a rising project",
+               "reused": "reused code"}.get(ev.get("featured_as"), "a pick")
+        head = f"🔄 Update: {name}, from {team} ({pick.country})"
+        if ev.get("now") == "reused":
+            by = ev.get("reused_by") or []
+            since_then = f"now forked by {_plural(len(by), 'other government account')}"
+        else:
+            since_then = (f"{_n(ev.get('stars_before', 0))} → "
+                          f"{_n(ev.get('stars_now', pick.stars))} stars"
+                          f"{_since(ev.get('since') or '')}")
+        note = f"We featured it as {as_}{_since(ev.get('featured_on') or '').replace(' since', ' on')}; {since_then}."
     else:
         head = f"✨ New government project: {name}, from {team} ({pick.country})"
     if len(head) > 140:
@@ -159,11 +171,27 @@ def pick_post(pick: Pick) -> Post:
     return Post("pick", _fit(head, body, pick.url), key=f"pick:{pick.id}")
 
 
+DRIP_ORDER = ("new", "rising", "reused", "followup")
+
+
+def drip_order(picks: list[Pick]) -> list[Pick]:
+    """Picks in the order the daily posts go out: one of each kind in turn, so a week
+    alternates new ideas with what is catching on, instead of three new ideas in a row."""
+    queues = {k: [p for p in picks if p.kind == k and not p.hidden] for k in DRIP_ORDER}
+    out: list[Pick] = []
+    while any(queues.values()):
+        for kind in DRIP_ORDER:
+            if queues[kind]:
+                out.append(queues[kind].pop(0))
+    return out
+
+
 def compose_posts(changes: Changes, picks: list[Pick], *, max_accounts: int = 3,
                   min_account_repos: int = 3) -> list[Post]:
     """Digest first, then new places, new bodies (capped, rest rolled up), then the picks.
 
-    New-body picks are not posted again: the new-body posts already cover them.
+    New-body picks are not posted again: the new-body posts already cover them. Pass no picks
+    to post only the weekly news and leave the picks to the daily posts (``drip_order``).
     """
     posts: list[Post] = []
     if (d := digest(changes)) is not None:
@@ -186,5 +214,5 @@ def compose_posts(changes: Changes, picks: list[Pick], *, max_accounts: int = 3,
         p = rollup(notable[max_accounts:])
         posts.append(Post(p.kind, p.text, key="new_accounts_rollup"))
 
-    posts.extend(pick_post(p) for p in picks if p.kind != "new_body" and not p.hidden)
+    posts.extend(pick_post(p) for p in drip_order(picks))
     return posts

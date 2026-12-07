@@ -183,3 +183,77 @@ def test_failed_network_is_retried_next_run(monkeypatch, tmp_path, fails):
     Ledger.record(entry, "digest", "digest", "t", {"mastodon": "https://m/1",
                                                    "bluesky": "FAILED: boom" if fails else "at://x"})
     assert Ledger.sent_to(entry, "digest") == ({"mastodon"} if fails else {"mastodon", "bluesky"})
+
+
+def test_earlier_pick_that_catches_on_becomes_a_followup(tmp_path):
+    earlier = base_rows() + [row("ukaea", "mcio", "UK", created="2026-10-14T00:00:00Z",
+                                 description="Monte Carlo IO", stars=2)]
+    now = base_rows() + [row("ukaea", "mcio", "UK", created="2026-10-14T00:00:00Z",
+                             description="Monte Carlo IO", stars=20)]
+    ch = _changes(tmp_path, now, now)
+    url = "https://github.com/ukaea/mcio"
+    featured = {url: {"week_of": "2026-10-18", "kind": "new", "summary": "Reads Monte Carlo inputs."}}
+    picks, _ = build_picks(ch, load_rows(write(tmp_path, "early", earlier)),
+                           earlier_as_of="2026-11-08", featured=featured, use_llm=False)
+    assert [p.kind for p in picks] == ["followup"]  # not a fresh "rising" pick
+    f = picks[0]
+    assert f.summary == "Reads Monte Carlo inputs."
+    assert f.evidence["featured_on"] == "2026-10-18" and f.evidence["now"] == "rising"
+    text = pick_post(f).text
+    assert "Update: mcio" in text and "featured it as a new project on 18 Oct" in text
+    assert "2 → 20 stars since 8 Nov" in text and len(text) <= MAX_CHARS
+
+
+def test_ledger_featured_skips_hidden_bodies_and_followups():
+    ledger = Ledger()
+    mk = lambda kind, key: Pick(kind=kind, key=key, title=key, country="C", description="",
+                                url="u", source_url="s", summary=f"{kind} {key}")
+    ledger.add_week("2026-11-01T10:00:00+00:00", [mk("new", "a"), mk("new_body", "b")], "llm")
+    w = ledger.add_week("2026-11-22T10:00:00+00:00", [mk("rising", "a"), mk("followup", "c"),
+                                                      mk("new", "d")], "llm")
+    w["picks"][2]["hidden"] = True
+    got = ledger.featured("2026-12-06T10:00:00+00:00")
+    assert got == {"a": {"week_of": "2026-11-22", "kind": "rising", "summary": "rising a"}}
+
+
+def test_drip_order_alternates_kinds():
+    mk = lambda kind, i: Pick(kind=kind, key=f"{kind}{i}", title=f"o/{kind}{i}", country="C",
+                              description="", url="u", source_url="s")
+    picks = [mk("new", 0), mk("new", 1), mk("new", 2), mk("rising", 0), mk("reused", 0),
+             mk("new_body", 0)]
+    from govtech_scraper.social.compose import drip_order
+    assert [p.key for p in drip_order(picks)] == ["new0", "rising0", "reused0", "new1", "new2"]
+
+
+def test_weekly_then_daily_posts_spread_the_picks(monkeypatch, tmp_path):
+    sent = []
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setenv("MASTODON_INSTANCE_URL", "https://m")
+    monkeypatch.setenv("MASTODON_ACCESS_TOKEN", "t")
+    monkeypatch.setattr(posters, "_request",
+                        lambda url, **k: sent.append(parse_qs(k["data"].decode())["status"][0])
+                        or {"url": f"https://m/{len(sent)}"})
+    new = [row(f"dept{i}", f"idea-{i}", description=f"Unusual zebra{i} quantum{i} ballot{i} tool")
+           for i in range(3)]
+    prev, cur = write(tmp_path, "prev", base_rows()), write(tmp_path, "cur", base_rows() + new)
+    ledger, out = str(tmp_path / "h.json"), str(tmp_path / "o.json")
+    common = ["--ledger", ledger, "--out", out, "--live", "--pause", "0"]
+    assert _script().main(["--previous", str(prev), "--current", str(cur), "--picks-later"]
+                          + common) == 0
+    assert len(sent) == 1 and sent[0].startswith("📦")  # Monday: the digest only
+
+    def day(iso):
+        before = len(sent)
+        assert _script().main(["--drip", "--now", iso] + common) == 0
+        return len(sent) - before
+
+    # Scraped Sun 6 Dec. Wed 9th: 3 picks over 5 days -> 1; Sat: 2 left over 2 days -> 1; Sun: 1.
+    assert day("2026-12-09T12:00:00+00:00") == 1
+    assert day("2026-12-09T15:00:00+00:00") == 0  # a second run the same day takes nothing more
+    assert day("2026-12-12T12:00:00+00:00") == 1
+    assert day("2026-12-13T12:00:00+00:00") == 1
+    assert day("2026-12-14T12:00:00+00:00") == 0  # nothing left (and Monday belongs to weekly)
+    assert sum(s.startswith("✨") for s in sent) == 3
+    assert len(set(sent)) == len(sent)  # never twice
+    assert day("2026-12-20T12:00:00+00:00") == 0  # a stale week posts nothing
+    assert "skipped" in json.loads((tmp_path / "o.json").read_text())

@@ -8,6 +8,8 @@ Four kinds of pick, each from a different signal in the weekly snapshots:
   gains reward famous old projects, so the score is the gain relative to where it started.
 - ``reused``: an original that another government account forked this week.
 - ``new_body``: a government account seen for the first time, with a few original repos.
+- ``followup``: a repo featured in an earlier week that is now rising or being reused. These
+  were vetted when first featured, so they skip the judge and keep their earlier summary.
 
 One optional LLM call (the same OpenRouter judge as the spotlights) vets the new, rising and
 reused candidates together and writes a one-line plain-English reason for each pick. Without a
@@ -33,7 +35,7 @@ from .novelty import DEFAULT_MODEL, OPENROUTER_URL, _parse_picks, shortlist
 logger = logging.getLogger(__name__)
 
 # How many of each kind make the week's list (5 to 8 picks in all).
-QUOTA = {"new": 3, "rising": 2, "reused": 2, "new_body": 1}
+QUOTA = {"new": 3, "rising": 2, "reused": 2, "new_body": 1, "followup": 1}
 # Collections of links and personal setups can rise fast but are not government work to promote.
 NOT_WORK = re.compile(r"(^|[-_ ])(awesome|dotfiles|cheatsheet|list-of|links)([-_ ]|$)|\bcurated list\b|"
                       r"\blist of\b", re.IGNORECASE)
@@ -62,7 +64,7 @@ def account_page(account: str, sample: Repo) -> str:
 
 @dataclass
 class Pick:
-    kind: str  # new | rising | reused | new_body
+    kind: str  # new | rising | reused | new_body | followup
     key: str  # the repo's html_url, or the account for new_body
     title: str
     country: str
@@ -297,21 +299,50 @@ def _heuristic(candidates: list[Pick], quota: dict[str, int]) -> list[Pick]:
     return out
 
 
+def followup_from(candidate: Pick, earlier: dict) -> Pick:
+    """A repo featured before that is now rising or reused: an update on an earlier pick."""
+    return Pick(
+        kind="followup",
+        key=candidate.key,
+        title=candidate.title,
+        country=candidate.country,
+        description=candidate.description,
+        url=candidate.url,
+        source_url=candidate.source_url,
+        stars=candidate.stars,
+        language=candidate.language,
+        created_at=candidate.created_at,
+        evidence={**candidate.evidence, "now": candidate.kind,
+                  "featured_on": earlier.get("week_of", ""), "featured_as": earlier.get("kind", "")},
+        score=candidate.score,
+        summary=earlier.get("summary") or candidate.summary,
+    )
+
+
 def build_picks(changes: Changes, earlier: list[Repo] | None = None, *, earlier_as_of: str = "",
                 quota: dict[str, int] | None = None, exclude: set[str] = frozenset(),
+                featured: dict[str, dict] | None = None,
                 use_llm: bool = True) -> tuple[list[Pick], str]:
     """The week's picks, in display order, and how they were chosen ("llm" or "heuristic").
 
-    ``exclude`` holds repo URLs featured as rising or reused in recent weeks, so the same
-    repo is not featured again for the same reason week after week.
+    ``exclude`` holds repo URLs that should not be picked as rising or reused this week
+    (featured that way recently, or already followed up). ``featured`` maps repo URLs picked
+    in earlier weeks to that pick (``week_of``, ``kind``, ``summary``): if one of them is now
+    rising or reused, it becomes a follow-up instead of a fresh pick.
     """
     quota = {**QUOTA, **(quota or {})}
-    judged = [
-        *new_candidates(changes),
+    featured = featured or {}
+    signals = [
         *(rising_candidates(changes, earlier, since=earlier_as_of, exclude=exclude)
           if earlier else []),
         *reused_candidates(changes, exclude=exclude),
     ]
+    followups, seen = [], set()
+    for c in sorted((c for c in signals if c.key in featured), key=lambda c: -c.score):
+        if c.key not in seen:
+            seen.add(c.key)
+            followups.append(followup_from(c, featured[c.key]))
+    judged = [*new_candidates(changes), *(c for c in signals if c.key not in featured)]
     bodies = new_body_candidates(changes)[: quota["new_body"]]
     method = "heuristic"
     picks: list[Pick] | None = None
@@ -328,4 +359,4 @@ def build_picks(changes: Changes, earlier: list[Repo] | None = None, *, earlier_
         picks = _heuristic(judged, quota)
     order = {"new": 0, "rising": 1, "reused": 2}
     picks.sort(key=lambda p: (order.get(p.kind, 9), -p.score))
-    return picks + bodies, method
+    return picks + followups[: quota["followup"]] + bodies, method

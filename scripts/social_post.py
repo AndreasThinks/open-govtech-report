@@ -7,6 +7,13 @@ then posts a weekly digest, alerts for new places and government bodies, and the
 The ledger (``--ledger``) records each week's picks and every post sent. A week's picks are
 built once and reused by later runs, and a post already sent is never sent again.
 
+Two modes, run once a day by the workflow:
+
+- weekly (Mondays): diff the scrape, build the picks, post the digest and new places and
+  bodies. With ``--picks-later`` the picks are left for the daily posts.
+- ``--drip`` (Tuesday to Sunday): post the next picks from the ledger's latest week, spread so
+  the week's picks are all out by Sunday. Needs only the ledger, no dataset download.
+
 Dry run is the default. It posts only with ``--live`` (or ``SOCIAL_POSTING_ENABLED=true``)
 and at least one network's credentials set; see docs/social-bot.md.
 
@@ -23,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import os
 import sys
 import tempfile
@@ -37,7 +45,7 @@ from govtech_scraper.social.changes import (
     load_rows,
     previous_scrape_revision,
 )
-from govtech_scraper.social.compose import compose_posts
+from govtech_scraper.social.compose import compose_posts, drip_order, pick_post
 from govtech_scraper.social.ledger import Ledger
 from govtech_scraper.social.picks import QUOTA, build_picks
 from govtech_scraper.social.posters import DryRunPoster, posters_from_env
@@ -78,11 +86,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-age-days", type=float, default=None,
                         help="Post nothing if the current scrape is older than this (so a "
                              "week with a failed scrape does not repeat last week's posts)")
+    parser.add_argument("--picks-later", action="store_true",
+                        help="Weekly run: post only the weekly news; --drip posts the picks")
+    parser.add_argument("--drip", action="store_true",
+                        help="Post the next picks from the ledger's latest week (daily run)")
+    parser.add_argument("--now", help="Pretend it is this ISO time (for --drip; testing)")
     parser.add_argument("--pause", type=float, default=20.0, help="Seconds between posts")
     parser.add_argument("--out", default="social-posts.json", help="Where to record the posts")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
+
+    if args.drip:
+        return drip(args)
 
     token = os.getenv("HF_TOKEN") or None
     if args.previous_scrape and not args.previous_revision:
@@ -122,10 +138,15 @@ def main(argv: list[str] | None = None) -> int:
     ledger = Ledger.load(args.ledger)
     week = ledger.week(changes.as_of)
     if week is None or args.rebuild_picks:
+        exclude, featured = set(), {}
+        if changes.as_of:
+            exclude = (ledger.recently_featured(changes.as_of)
+                       | ledger.recently_featured(changes.as_of, 26, ("followup",)))
+            featured = ledger.featured(changes.as_of)
         picks, method = build_picks(
             changes, earlier, earlier_as_of=earlier_as_of,
             quota={"new": args.spotlights},
-            exclude=ledger.recently_featured(changes.as_of) if changes.as_of else set(),
+            exclude=exclude, featured=featured,
             use_llm=not args.no_llm,
         )
         week = ledger.add_week(changes.as_of, picks, method)
@@ -137,17 +158,25 @@ def main(argv: list[str] | None = None) -> int:
     for pick in picks:
         print(f"  [{pick.kind}] {pick.title}: {pick.summary}")
 
-    posts = compose_posts(changes, picks, max_accounts=args.max_accounts)
+    posts = compose_posts(changes, [] if args.picks_later else picks,
+                          max_accounts=args.max_accounts)
     print(f"\n{len(changes.new_originals)} new original repos, {len(changes.new_accounts)} new "
           f"accounts, {len(changes.new_countries)} new places; {len(posts)} posts.\n")
 
+    return send(posts, week, ledger, args)
+
+
+def _posters(args):
     live = args.live or os.getenv("SOCIAL_POSTING_ENABLED", "").lower() in ("1", "true", "yes")
     posters = posters_from_env(dict(os.environ)) if live else []
     if live and not posters:
         print("Live posting asked for, but no network credentials are set; dry run instead.")
-    if not posters:
-        posters = [DryRunPoster()]
+    return posters or [DryRunPoster()]
 
+
+def send(posts, week, ledger, args) -> int:
+    """Post each one to every network it has not gone out on yet, recording as it goes."""
+    posters = _posters(args)
     dry_run = isinstance(posters[0], DryRunPoster)
     record = {"dry_run": dry_run, "posts": []}
     failures = sent_any = 0
@@ -170,11 +199,40 @@ def main(argv: list[str] | None = None) -> int:
         sent_any += 1
         record["posts"].append({"kind": post.kind, "key": post.key, "text": post.text, "sent": sent})
         if not dry_run:
-            Ledger.record(week, post.key, post.kind, post.text, sent)
+            Ledger.record(week, post.key, post.kind, post.text, sent,
+                          at=args.now or datetime.now(UTC).isoformat(timespec="seconds"))
             ledger.save(args.ledger)  # after every post, so a crash cannot cause a repost
 
     Path(args.out).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
     return 1 if failures else 0
+
+
+def drip(args) -> int:
+    """Today's share of the latest week's picks: what is left, spread over the days to Sunday.
+
+    A pick that went out on one network but failed on another is retried first.
+    """
+    now = datetime.fromisoformat(args.now) if args.now else datetime.now(UTC)
+    ledger = Ledger.load(args.ledger)
+    week = ledger.weeks[0] if ledger.weeks else None
+    scraped = datetime.fromisoformat(week["scrape_timestamp"]) if week else None
+    if week is None or now - scraped > timedelta(days=8):
+        reason = "no picks from the last eight days in the ledger"
+        print(f"Not posting: {reason}.")
+        Path(args.out).write_text(json.dumps({"skipped": reason}, indent=2) + "\n")
+        return 0
+    order = [pick_post(p) for p in drip_order(Ledger.picks(week))]
+    partly = [p for p in order if Ledger.sent_to(week, p.key)]
+    waiting = [p for p in order if not Ledger.sent_to(week, p.key)]
+    days_left = 7 - now.weekday() if now.weekday() else 7  # today through Sunday
+    today = waiting[: math.ceil(len(waiting) / days_left)]
+    # A second run on the same day only retries failures; it does not take tomorrow's share.
+    if any(k.startswith("pick:") and (v.get("posted_at") or "")[:10] == now.date().isoformat()
+           for k, v in week.get("posts", {}).items()):
+        today = []
+    print(f"Week of {week['week_of']}: {len(waiting)} picks waiting, {days_left} days left; "
+          f"posting {len(today)} today.\n")
+    return send(partly + today, week, ledger, args)
 
 
 if __name__ == "__main__":

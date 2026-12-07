@@ -5,20 +5,28 @@ name: Social posts
 # scrape-and-publish.yml on purpose: the metadata pipeline uses no paid services, while this
 # job may make one small LLM call to pick novel projects.
 #
-# Scheduled: Monday 12:00 UTC, after the Sunday scrape (which often starts hours late).
+# Scheduled daily at 12:00 UTC. Mondays (after the Sunday scrape, which often starts hours
+# late) build the week's picks and post the weekly news: digest, new places, new bodies.
+# Tuesday to Sunday post the picks a few at a time ("drip"), so they are all out by Sunday.
 # Posts only when the SOCIAL_POSTING_ENABLED repository variable is "true"; otherwise dry run.
 # Manual runs: dry run unless "live" is ticked. Setup: docs/social-bot.md
 #
 # Every run that gets past the safety checks saves the highlights ledger (the week's picks and
 # every post sent) to highlights.json on the `highlights` branch. The site reads it from there,
 # and later runs reuse the week's picks and skip posts already sent. Dry runs save the picks too,
-# so a dry run on Monday morning shows exactly what the scheduled run will post.
+# so a dry run on Monday morning shows exactly what the scheduled runs will post.
 
 on:
   schedule:
-    - cron: '0 12 * * 1'
+    - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'weekly: build picks and post the weekly news; drip: post the next picks; weekly-all: weekly news and every pick at once'
+        required: false
+        type: choice
+        options: [weekly, drip, weekly-all]
+        default: weekly
       previous_revision:
         description: 'Dataset commit before the week (blank: the state before the latest scrape)'
         required: false
@@ -33,7 +41,7 @@ on:
         type: boolean
         default: false
       spotlights:
-        description: 'Number of novel new projects to post'
+        description: 'Number of novel new projects to pick'
         required: false
         default: '3'
 
@@ -81,8 +89,17 @@ jobs:
           CURRENT: ${{ github.event.inputs.current_revision || 'main' }}
           SPOTLIGHTS: ${{ github.event.inputs.spotlights || '3' }}
           SCHEDULED: ${{ github.event_name == 'schedule' }}
+          MODE: ${{ github.event.inputs.mode || 'weekly' }}
         run: |
+          if [ "$SCHEDULED" = "true" ]; then
+            if [ "$(date -u +%u)" = "1" ]; then MODE=weekly; else MODE=drip; fi
+          fi
+          echo "Mode: $MODE"
+          if [ "$MODE" = "drip" ]; then
+            exec uv run --frozen python scripts/social_post.py --drip --ledger highlights.json --out social-posts.json
+          fi
           args=(--current-revision "$CURRENT" --spotlights "$SPOTLIGHTS" --ledger highlights.json --out social-posts.json)
+          if [ "$MODE" = "weekly" ]; then args+=(--picks-later); fi
           if [ -n "$PREVIOUS" ]; then args+=(--previous-revision "$PREVIOUS"); else args+=(--previous-scrape); fi
           # A scheduled run after a failed scrape must not repeat last week's posts.
           if [ "$SCHEDULED" = "true" ]; then args+=(--max-age-days 4); fi

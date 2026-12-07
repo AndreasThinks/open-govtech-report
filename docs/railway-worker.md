@@ -118,7 +118,10 @@ Acquisition sends at most `source-limit` requests, with no automatic retries or
 REST fanout. Only successfully fetched public README evidence enters the cache;
 missing/private/unsupported README responses stay pending. Instructions in README
 text are never executed. The core decides meaningful changes and literal-proof
-reuse; unchanged failures are retried weekly (`RETRY_FAILED_AFTER`) and abstentions remain assessed.
+reuse; unchanged failures are retried weekly (`RETRY_FAILED_AFTER`) and abstentions remain assessed. Repos created in the last 30 days are planned first, newest first, so new work is
+classified within days (about 250 a week at roughly $0.001 each) and the weekly "Worth a
+look" picks can see its themes; they never move the rotating cursor, so the backlog still
+advances on every run.
 
 Concurrency is 1–2, default 2. The async work deadline reserves checkpoint time;
 a parent process kills a stuck SDK/thread at the absolute deadline, exiting 124.

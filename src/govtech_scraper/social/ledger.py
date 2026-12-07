@@ -94,6 +94,22 @@ class Ledger:
             if p.get("kind") in kinds
         }
 
+    def featured(self, before: str, weeks: int = 26) -> dict[str, dict]:
+        """Repos picked (and not hidden) in the ``weeks`` before ``before``, newest pick first:
+        URL -> ``{"week_of", "kind", "summary"}``. Follow-ups and new bodies are left out."""
+        when = datetime.fromisoformat(before.replace("Z", "+00:00"))
+        floor = (when - timedelta(weeks=weeks)).isoformat()
+        out: dict[str, dict] = {}
+        for w in self.weeks:  # newest first
+            if not floor <= (w.get("scrape_timestamp") or "") < before:
+                continue
+            for p in w.get("picks", []):
+                if p.get("hidden") or p.get("kind") not in ("new", "rising", "reused"):
+                    continue
+                out.setdefault(p["key"], {"week_of": w.get("week_of"), "kind": p["kind"],
+                                          "summary": p.get("summary", "")})
+        return out
+
     @staticmethod
     def sent_to(entry: dict, key: str) -> set[str]:
         """Networks this post already went out on (failed attempts do not count)."""
@@ -101,8 +117,8 @@ class Ledger:
         return {name for name, v in sent.items() if not str(v).startswith("FAILED")}
 
     @staticmethod
-    def record(entry: dict, key: str, kind: str, text: str, sent: dict) -> None:
+    def record(entry: dict, key: str, kind: str, text: str, sent: dict, at: str = "") -> None:
         previous = (entry.setdefault("posts", {}).get(key) or {}).get("sent") or {}
         merged = {**previous, **{k: v for k, v in sent.items()
                                  if not str(v).startswith("FAILED") or k not in previous}}
-        entry["posts"][key] = {"kind": kind, "text": text, "sent": merged, "posted_at": _now()}
+        entry["posts"][key] = {"kind": kind, "text": text, "sent": merged, "posted_at": at or _now()}

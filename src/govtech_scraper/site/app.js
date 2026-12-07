@@ -580,7 +580,7 @@
   const feedUrl = path => (API || location.origin) + path;
   let feedSeq = 0;
   // The weekly bot accounts, verified against this site (rel="me" and /.well-known/atproto-did).
-  const SOCIAL = `<p class="social">Follow weekly updates on <a href="https://fosstodon.org/@govtechindex"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg>@govtechindex@fosstodon.org</a> and <a href="https://bsky.app/profile/govtechindex.cloud"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg>@govtechindex.cloud</a>. Each Monday they post the week's new repositories, new government accounts and the most novel projects.</p>`;
+  const SOCIAL = `<p class="social">Follow weekly updates on <a href="https://fosstodon.org/@govtechindex"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg>@govtechindex@fosstodon.org</a> and <a href="https://bsky.app/profile/govtechindex.cloud"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg>@govtechindex.cloud</a>. They post the week's new repositories and government accounts on Mondays, then one "Worth a look" pick a day.</p>`;
   function followBox(path, label) {
     const id = "feed" + (++feedSeq), url = feedUrl(path);
     return `<div class="feedbox"><input id="${id}" readonly value="${esc(url)}" aria-label="${esc(label)} feed address">${copyButton(id, "Copy feed")}</div>
@@ -597,7 +597,7 @@
   // ------------------------------------------------------------------ worth a look
   // Weekly picks: new ideas, young repos catching on, code another government just reused, and
   // new government bodies, each with a one-line reason.
-  const PICK_KIND = { new: "New idea", rising: "Rising", reused: "Reused", new_body: "New government body" };
+  const PICK_KIND = { new: "New idea", rising: "Rising", reused: "Reused", new_body: "New government body", followup: "Update" };
   function pickHref(p) {
     try { const u = new URL(p.url); if (/govtechindex\.cloud$/.test(u.host) || u.host === location.host) return "#" + u.pathname; } catch (e) { /* not a URL */ }
     return p.url;
@@ -607,6 +607,7 @@
     if (p.kind === "rising") return `${num(ev.stars_before)} → ${num(ev.stars_now ?? p.stars)} stars${ev.since ? ` since ${date(ev.since)}` : ""}`;
     if (p.kind === "reused") { const by = ev.reused_by || []; return `Forked by ${by.slice(0, 2).map(b => esc(b.account.split("/").pop()) + (b.country ? ` (${esc(b.country)})` : "")).join(", ")}${by.length > 2 ? ` and ${by.length - 2} more` : ""}`; }
     if (p.kind === "new_body") return `${num(ev.repos)} public repositories`;
+    if (p.kind === "followup") return `Featured ${ev.featured_on ? date(ev.featured_on) : "earlier"}; now ${ev.now === "reused" ? `forked by ${num((ev.reused_by || []).length)} more governments` : `${num(ev.stars_before)} → ${num(ev.stars_now ?? p.stars)} stars`}`;
     return p.created_at ? `Created ${ago(p.created_at)}` : "New this week";
   }
   function pickCard(p) {
@@ -728,7 +729,6 @@
       </div>
       <nav class="ways" aria-label="More ways into the index">
         <a href="#/week"><b>This week</b><span>New repositories and themes on the move</span></a>
-        <a href="#/highlights"><b>Worth a look</b><span>Each week's picks, with why they matter</span></a>
         <a href="#/reuse"><b>Reuse</b><span>Who forks whose code</span></a>
         <a href="#/building-blocks"><b>Building blocks</b><span>Components worth adopting</span></a>
         <a href="#/compare"><b>Compare</b><span>Two countries or themes side by side</span></a>
@@ -1292,7 +1292,7 @@
     </div></section>
     <section class="sec pad" id="weekpicks" hidden><div class="in">
       <div class="thead"><h2>Worth a look</h2><a class="more" href="#/highlights">Earlier weeks →</a></div>
-      <p class="sub">This week's picks, each with a one-line reason. <span class="mono">New idea</span> is a project that looks genuinely new; <span class="mono">Rising</span> is a young repository gaining stars fast for its size; <span class="mono">Reused</span> means another government just forked it.</p>
+      <p class="sub">This week's picks, each with a one-line reason: <b>new ideas</b>, young projects <b>rising</b> fast for their size, code another government has just <b>reused</b>, and <b>updates</b> on earlier picks that have since caught on.</p>
       <div class="picks"></div>
     </div></section>
     <section class="sec pad"><div class="in"><div class="two">
@@ -1318,7 +1318,7 @@
     const h = await data.highlights();
     app.innerHTML = `
     <section class="phead pad"><div class="in">
-      <div class="crumb"><a href="#/">Overview</a> / Worth a look</div>
+      <div class="crumb"><a href="#/">Overview</a> / <a href="#/week">This week</a> / Worth a look</div>
       <h1>Worth a look</h1>
       <p>Every week, a few repositories picked from the scrape: new ideas, young projects catching on, code another government has just reused, and new government bodies. Each comes with a one-line reason. The same picks are posted on Mastodon and Bluesky.</p>
     </div></section>
@@ -1666,7 +1666,7 @@
     const [path, query = ""] = raw.split("?");
     const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
     const page = parts[0] || "overview";
-    const section = { theme: "themes", repo: "repos", country: "countries", account: "countries", method: "about" }[page] || page;
+    const section = { theme: "themes", repo: "repos", country: "countries", account: "countries", method: "about", highlights: "week" }[page] || page;
     document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === section));
     try {
       if (page === "overview") pageOverview();

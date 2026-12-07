@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 import hashlib
 import json
 import math
@@ -216,6 +216,32 @@ def verify_volume(directory, environ=os.environ, mountinfo=Path('/proc/self/moun
         raise ValueError('Paid mode requires an actual /data mount; ephemeral fallback refused')
 
 
+# New repos are classified ahead of the backlog: about 250 a week at roughly $0.001 each.
+FRESH_DAYS = 30
+
+
+def fresh_cutoff(now=None, days=FRESH_DAYS):
+    return ((now or datetime.now(UTC)) - timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%S')
+
+
+def _is_fresh(repo, floor):
+    return (repo.created_at or '') >= floor
+
+
+def prioritise(repos, cursor, fresh_floor):
+    """Fresh repos first (newest first), then the rest rotated from the cursor."""
+    fresh = sorted((r for r in repos if _is_fresh(r, fresh_floor)), key=lambda r: r.created_at or '', reverse=True)
+    rest = [r for r in repos if not _is_fresh(r, fresh_floor)]
+    return fresh + [r for r in rest if r.html_url > cursor] + [r for r in rest if r.html_url <= cursor]
+
+
+def advance_cursor(state, db, items, fresh_floor):
+    """Move the rotating cursor past the last backlog repo handled; fresh repos don't move it."""
+    backlog = [r for r in items if not _is_fresh(r, fresh_floor)]
+    if backlog:
+        state.set(db, 'cursor', backlog[-1].html_url)
+
+
 class Worker:
     def __init__(self, state, public, *, sources=None, prices=None, client=None,
                  clock=time.monotonic, volume_check=verify_volume, client_factory=None,
@@ -292,8 +318,11 @@ class Worker:
                     'SELECT * FROM repositories WHERE COALESCE(current,1)=1 AND COALESCE(fork,0)=0 '
                     f'AND {CLASSIFIABLE} ORDER BY html_url')]
                 # Durable rotating cursor prevents failed acquisitions starving later work.
+                # Repos created in the last FRESH_DAYS go first, so new work is classified
+                # within days instead of waiting for the cursor to come round.
                 cursor = self.state.get(db, 'cursor', '')
-                repos = [r for r in repos if r.html_url > cursor] + [r for r in repos if r.html_url <= cursor]
+                fresh_floor = fresh_cutoff()
+                repos = prioritise(repos, cursor, fresh_floor)
                 plans = [(r, planner.plan(r)) for r in repos]
                 status['planned'] = len(plans)
                 status['quarantined'] = sum(p.action == PlanAction.QUARANTINE for _, p in plans)
@@ -311,7 +340,7 @@ class Worker:
                         await asyncio.wait_for(self.sources.acquire(db, acquire, limit=source_limit,
                             deadline=paid_deadline, clock=self.clock), timeout=max(.001, paid_deadline-self.clock()))
                     finally:
-                        self.state.set(db, 'cursor', acquire[-1].html_url)
+                        advance_cursor(self.state, db, acquire, fresh_floor)
                 queue = []
                 for repo in repos:
                     plan = planner.plan(repo)
@@ -339,7 +368,7 @@ class Worker:
                                               (repo.html_url, MODEL)).fetchone()
                         if row and row[0] in ('labelled', 'abstained'):
                             status[row[0]] += 1
-                    self.state.set(db, 'cursor', queue[-1].html_url)
+                    advance_cursor(self.state, db, queue, fresh_floor)
                 month = datetime.now(UTC).strftime('%Y-%m')
                 monthly, spent = db.conn.execute('''SELECT
                     COALESCE(SUM(CASE WHEN l.status!='completed' THEN l.reserved_usd
