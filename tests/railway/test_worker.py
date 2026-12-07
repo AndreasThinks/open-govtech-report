@@ -749,3 +749,25 @@ def test_pending_publication_preserves_original_provenance(running_worker, monke
         assert worker.state.get(db, 'pending_publication') is None
     finally:
         db.close()
+
+
+def test_new_repos_are_classified_before_the_backlog():
+    from datetime import datetime, UTC
+    from govtech_scraper.cloud_worker import advance_cursor, fresh_cutoff, prioritise
+    floor = fresh_cutoff(datetime(2026, 12, 7, tzinfo=UTC))
+    assert floor == '2026-11-07T00:00:00'
+    r = lambda url, created: SimpleNamespace(html_url=url, created_at=created)
+    repos = [r('a', '2020-01-01T00:00:00Z'), r('b', '2026-12-01T00:00:00Z'), r('c', '2021-01-01T00:00:00Z'),
+             r('d', '2026-11-20T00:00:00Z'), r('e', None)]
+    order = [x.html_url for x in prioritise(repos, 'a', floor)]
+    assert order == ['b', 'd', 'c', 'e', 'a']  # fresh newest first, then the backlog from the cursor
+
+    class State:
+        cursor = 'a'
+        def set(self, db, key, value):
+            self.cursor = value
+    state = State()
+    advance_cursor(state, None, [repos[1], repos[3]], floor)
+    assert state.cursor == 'a'  # a run of only fresh repos leaves the backlog cursor alone
+    advance_cursor(state, None, [repos[1], repos[2]], floor)
+    assert state.cursor == 'c'

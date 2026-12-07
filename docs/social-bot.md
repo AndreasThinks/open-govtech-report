@@ -1,8 +1,9 @@
 # Social bot (Mastodon and Bluesky)
 
-Every Monday at 12:00 UTC, after the Sunday scrape, a GitHub Actions job posts what the
-latest scrape added to the index. It compares the dataset after that scrape with the dataset
-commit just before it, so it needs no state of its own.
+A GitHub Actions job runs every day at 12:00 UTC. On Mondays, after the Sunday scrape, it
+compares the dataset after that scrape with the dataset commit just before it, builds the week's
+"Worth a look" picks, and posts the weekly news. From Tuesday to Sunday it posts the picks a
+few at a time, so followers see one or two posts a day instead of a burst on Monday.
 
 Code: `src/govtech_scraper/social/`, runner `scripts/social_post.py`, workflow
 `.github/workflows/social-post.yml` (scheduled and manual). It is deliberately separate from
@@ -10,7 +11,7 @@ Code: `src/govtech_scraper/social/`, runner `scripts/social_post.py`, workflow
 
 ## What it posts each week
 
-At most about eight posts, in this order, each under 300 characters (Bluesky's limit):
+On Monday, in this order, each under 300 characters (Bluesky's limit):
 
 1. **Digest.** New original repos this week, how many accounts and places, the three busiest
    places, the index total, and a link to `/week`.
@@ -19,8 +20,12 @@ At most about eight posts, in this order, each under 300 characters (Bluesky's l
    each) get a post of their own, linking to their Index page. Any others are rolled into one
    "Also new this week" post. On GitLab-style forges a body is the host and top-level group,
    so a new subgroup of a known body does not count.
-4. **Worth a look picks.** Up to seven repos, each with a one-line reason (see below). New
-   government bodies are already covered by step 3, so they are not posted twice.
+Then, **Tuesday to Sunday, the Worth a look picks** (see below), each with its reason: what
+is left of the week's picks, spread over the days to Sunday (usually one a day), alternating
+kinds (a new idea, then something rising, then something reused, then an update). A second run
+on the same day only retries a network that failed. New-body picks are not posted, because the
+Monday posts already cover them. Manual runs can pick a mode: `weekly`, `drip`, or `weekly-all`
+(the weekly news and every pick at once).
 
 ## Worth a look picks
 
@@ -34,6 +39,7 @@ Code: `social/picks.py`. Four kinds, from different signals:
 | Rising | Original, not archived, created in the last 18 months, at least 5 stars gained since the scrape about four weeks earlier, ranked by gain against starting size (so +18 from 2 beats +100 from 5,000); lists of links are skipped | 2 |
 | Reused | An original that a different government account forked this week (a subgroup forking its own group's code does not count) | 2 |
 | New body | A new government account with at least three original repos | 1 |
+| Update | A repo picked in the last 26 weeks that is now rising or reused, posted as a follow-up ("We featured it as a new project on 18 Oct; 2 → 20 stars since 8 Nov") with its earlier reason; at most one follow-up per repo in 26 weeks | 1 |
 
 Rising and reused picks are not repeated within eight weeks. If `OPENROUTER_API_KEY` is set,
 one LLM call (`anthropic/claude-haiku-5.5`, override with `SOCIAL_LLM_MODEL`; well under a cent)

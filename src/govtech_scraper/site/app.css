@@ -402,6 +402,7 @@ table.cmp{min-width:480px}
 .pick.k-new .pk{background:var(--cobalt);color:var(--cobalt-ink)}
 .pick.k-rising .pk{background:var(--hot);color:var(--bg)}
 .pick.k-reused .pk{background:var(--ok);color:var(--bg)}
+.pick.k-followup .pk{background:var(--cool);color:var(--bg)}
 .pweek+.pweek{margin-top:28px}
 .thead .more{white-space:nowrap;margin-top:0}
 .thead h2{margin:0}

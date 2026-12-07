@@ -35,6 +35,7 @@ KIND_LABELS = {
     "rising": "Rising",
     "reused": "Reused",
     "new_body": "New government body",
+    "followup": "Update",
 }
 
 
