@@ -257,3 +257,35 @@ def test_weekly_then_daily_posts_spread_the_picks(monkeypatch, tmp_path):
     assert len(set(sent)) == len(sent)  # never twice
     assert day("2026-12-20T12:00:00+00:00") == 0  # a stale week posts nothing
     assert "skipped" in json.loads((tmp_path / "o.json").read_text())
+
+
+def test_auto_runs_weekly_until_the_scrape_has_picks_then_drips(monkeypatch, tmp_path):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("SOCIAL_POSTING_ENABLED", raising=False)
+    script = _script()
+    monkeypatch.setattr(script, "latest_scrape_timestamp", lambda: "2026-12-06T09:52:00+00:00")
+    prev, cur = write(tmp_path, "prev", base_rows()), write(tmp_path, "cur", base_rows() + [
+        row("bcgov", "quantum-ballot-verifier",
+            description="Verifies quantum ballot receipts with zero-knowledge proofs")])
+    ledger, out = tmp_path / "h.json", tmp_path / "o.json"
+    args = ["--auto", "--previous", str(prev), "--current", str(cur), "--ledger", str(ledger),
+            "--out", str(out), "--now", "2026-12-08T12:00:00+00:00", "--max-age-days", "9999"]
+    assert script.main(args) == 0
+    kinds = [p["kind"] for p in json.loads(out.read_text())["posts"]]
+    assert kinds == ["digest"]  # weekly: news only, picks saved for later
+    assert json.loads(ledger.read_text())["weeks"][0]["picks"]
+    assert script.main(args) == 0
+    kinds = [p["kind"] for p in json.loads(out.read_text())["posts"]]
+    assert kinds == ["pick"]  # the scrape has picks now, so the next run drips
+
+
+def test_missing_ledger_means_no_picks_yet(monkeypatch):
+    import urllib.error
+
+    from govtech_scraper.api import highlights
+
+    def missing(*a, **k):
+        raise urllib.error.HTTPError("u", 404, "Not Found", {}, None)
+
+    monkeypatch.setattr(highlights.urllib.request, "urlopen", missing)
+    assert highlights.Highlights("https://x/h.json").get() == {"available": True, "weeks": []}

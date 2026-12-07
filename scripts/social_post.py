@@ -31,6 +31,7 @@ import argparse
 import json
 import logging
 import math
+import urllib.request
 import os
 import sys
 import tempfile
@@ -39,6 +40,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from govtech_scraper.social.changes import (
+    DATASET,
     compute_changes,
     download_parquet,
     earlier_scrape_revision,
@@ -90,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="Weekly run: post only the weekly news; --drip posts the picks")
     parser.add_argument("--drip", action="store_true",
                         help="Post the next picks from the ledger's latest week (daily run)")
+    parser.add_argument("--auto", action="store_true",
+                        help="Scheduled runs: weekly posts if the latest scrape has no picks in "
+                             "the ledger yet (even if Monday's run was missed), otherwise --drip")
     parser.add_argument("--now", help="Pretend it is this ISO time (for --drip; testing)")
     parser.add_argument("--pause", type=float, default=20.0, help="Seconds between posts")
     parser.add_argument("--out", default="social-posts.json", help="Where to record the posts")
@@ -97,6 +102,20 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
+    if args.auto:
+        stamp = latest_scrape_timestamp()
+        ledger = Ledger.load(args.ledger)
+        if stamp and not has_week(ledger, stamp):
+            print(f"Auto: no picks yet for the scrape of {stamp[:10]}; running the weekly posts.")
+            args.picks_later = True
+            if not (args.previous or args.previous_revision):
+                args.previous_scrape = True
+            if not args.current:
+                args.current_revision = args.current_revision or "main"
+            args.max_age_days = 4 if args.max_age_days is None else args.max_age_days
+        else:
+            print("Auto: this scrape already has picks; posting the next ones.")
+            args.drip = True
     if args.drip:
         return drip(args)
 
@@ -205,6 +224,27 @@ def send(posts, week, ledger, args) -> int:
 
     Path(args.out).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
     return 1 if failures else 0
+
+
+def latest_scrape_timestamp() -> str | None:
+    url = (f"https://huggingface.co/datasets/{DATASET}/resolve/main/data/manifest.json")
+    try:
+        with urllib.request.urlopen(url, timeout=30) as response:
+            return json.load(response).get("scrape_timestamp")
+    except Exception as exc:  # noqa: BLE001 - fall back to the daily posts
+        print(f"Could not read the dataset manifest ({type(exc).__name__}); posting picks only.")
+        return None
+
+
+def has_week(ledger: Ledger, stamp: str) -> bool:
+    """Whether the ledger already holds picks for this scrape. The ledger keys weeks by the
+    newest ``last_scraped`` in the export, a little after the manifest's start time."""
+    when = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    for week in ledger.weeks:
+        other = datetime.fromisoformat(week["scrape_timestamp"].replace("Z", "+00:00"))
+        if abs(other - when) < timedelta(days=2):
+            return True
+    return False
 
 
 def drip(args) -> int:

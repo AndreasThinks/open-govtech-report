@@ -1324,7 +1324,7 @@
     </div></section>
     <section class="sec pad"><div class="in">
       ${h.weeks.length ? h.weeks.map(w => `<div class="pweek"><h2>Week of ${esc(date(w.week_of))}</h2><div class="picks">${w.picks.map(pickCard).join("")}</div></div>`).join("")
-        : `<p class="empty">${h.available ? "No picks yet." : "Picks are unavailable right now. Try again later."}</p>`}
+        : `<p class="empty">${h.available ? "No picks yet. They are made after each weekly scrape and appear here, on the homepage and on This week." : "Picks are unavailable right now. Try again later."}</p>`}
       <div class="card" style="margin-top:24px"><h3>Follow the picks</h3>${followBox("/feeds/highlights.xml", "Worth a look")}${SOCIAL}</div>
     </div></section>`;
   }
