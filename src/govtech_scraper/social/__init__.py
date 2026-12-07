@@ -1,7 +1,8 @@
 """Automatic social posts about what each weekly scrape found.
 
 The pipeline is: compare two published parquet snapshots (``changes``), pick genuinely new
-projects (``novelty``), write short posts (``compose``) and send them to every configured
+projects (``novelty``), build the week's "Worth a look" picks (``picks``, kept in the
+``ledger`` the site also reads), write short posts (``compose``) and send them to every configured
 network (``posters``). Nothing is sent unless credentials are set and dry run is off.
 """
 

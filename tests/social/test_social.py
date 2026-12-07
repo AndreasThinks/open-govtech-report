@@ -13,6 +13,7 @@ from govtech_scraper.social import changes as changes_mod
 from govtech_scraper.social import novelty, posters
 from govtech_scraper.social.changes import compute_changes, load_rows
 from govtech_scraper.social.compose import MAX_CHARS, Post, compose_posts, digest
+from govtech_scraper.social.picks import build_picks
 from govtech_scraper.social.posters import BlueskyPoster, MastodonPoster, bluesky_facets
 
 SCRAPED = "2026-12-06T11:00:00+00:00"
@@ -85,19 +86,21 @@ def test_posts_fit_and_cover_each_kind(tmp_path):
                 description="Verifies quantum ballot receipts with zero-knowledge proofs")]
     cur = load_rows(write(tmp_path, "cur", base_rows() + new))
     ch = compute_changes(prev, cur)
-    spots = novelty.pick_spotlights(ch, 2, use_llm=False)
-    posts = compose_posts(ch, spots, max_accounts=3)
+    picks, method = build_picks(ch, quota={"new": 2}, use_llm=False)
+    assert method == "heuristic"
+    posts = compose_posts(ch, picks, max_accounts=3)
 
     kinds = [p.kind for p in posts]
     assert kinds[0] == "digest"
     assert kinds.count("new_country") == 1
     assert kinds.count("new_account") == 3
     assert kinds.count("new_accounts_rollup") == 1
-    assert "spotlight" in kinds
+    assert "pick" in kinds
+    assert len({p.key for p in posts}) == len(posts)  # every post has its own key
     assert all(len(p.text) <= MAX_CHARS for p in posts)
-    assert any("quantum-ballot-verifier" in p.text for p in posts if p.kind == "spotlight")
+    assert any("quantum-ballot-verifier" in p.text for p in posts if p.kind == "pick")
     # Boilerplate and old repos never become spotlights.
-    assert all("old-" not in p.text for p in posts if p.kind == "spotlight")
+    assert all("old-" not in p.text for p in posts if p.kind == "pick")
 
 
 def test_no_digest_without_new_originals(tmp_path):
@@ -224,7 +227,8 @@ def test_script_is_dry_run_by_default(monkeypatch, tmp_path):
     prev = write(tmp_path, "prev", base_rows())
     cur = write(tmp_path, "cur", base_rows() + [row("bcgov", "brand-new")])
     out = tmp_path / "posts.json"
-    assert _script().main(["--previous", str(prev), "--current", str(cur), "--out", str(out)]) == 0
+    assert _script().main(["--previous", str(prev), "--current", str(cur), "--out", str(out),
+                           "--ledger", str(tmp_path / "highlights.json")]) == 0
     record = json.loads(out.read_text())
     assert record["dry_run"] is True
     assert record["posts"][0]["kind"] == "digest"
@@ -235,7 +239,7 @@ def test_script_skips_suspicious_diff(tmp_path):
     cur = write(tmp_path, "cur", base_rows())
     out = tmp_path / "posts.json"
     assert _script().main(["--previous", str(prev), "--current", str(cur), "--out", str(out),
-                           "--live"]) == 0
+                           "--live", "--ledger", str(tmp_path / "highlights.json")]) == 0
     assert "skipped" in json.loads(out.read_text())
 
 
@@ -243,7 +247,8 @@ def test_script_skips_stale_scrape(tmp_path):
     prev = write(tmp_path, "prev", base_rows())
     cur = write(tmp_path, "cur", base_rows() + [row("bcgov", "brand-new")])  # scraped 2026-12-06
     out = tmp_path / "posts.json"
-    args = ["--previous", str(prev), "--current", str(cur), "--out", str(out)]
+    args = ["--previous", str(prev), "--current", str(cur), "--out", str(out),
+            "--ledger", str(tmp_path / "highlights.json")]
     assert _script().main(args + ["--max-age-days", "0"]) == 0
     assert "older than" in json.loads(out.read_text())["skipped"]
 

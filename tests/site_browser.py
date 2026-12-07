@@ -12,6 +12,21 @@ from playwright.sync_api import sync_playwright, expect
 SITE = Path(__file__).resolve().parents[1] / "src/govtech_scraper/site"
 
 
+HIGHLIGHTS = {"available": True, "weeks": [{"week_of": "2026-12-06", "method": "llm", "picks": [
+    {"id": "new:a", "kind": "new", "label": "New idea", "title": "i-dot-ai/consult", "country": "U.K. Central",
+     "summary": "Reads public consultation responses and groups the themes for policy teams.",
+     "url": "https://www.govtechindex.cloud/repo/i-dot-ai/consult", "created_at": "2026-12-01T00:00:00Z", "evidence": {}},
+    {"id": "new:b", "kind": "new", "label": "New idea", "title": "bcgov/permit-bot", "country": "Canada",
+     "summary": "Answers permit questions.", "url": "https://www.govtechindex.cloud/repo/bcgov/permit-bot", "evidence": {}},
+    {"id": "rising:c", "kind": "rising", "label": "Rising", "title": "ukaea/mcio", "country": "U.K. Central",
+     "summary": "Reads and writes Monte Carlo simulation inputs.", "url": "https://www.govtechindex.cloud/repo/ukaea/mcio",
+     "stars": 20, "evidence": {"stars_before": 2, "stars_now": 20, "since": "2026-11-08"}},
+    {"id": "reused:d", "kind": "reused", "label": "Reused", "title": "navikt/aksel", "country": "Norway",
+     "summary": "A design system.", "url": "https://www.govtechindex.cloud/repo/navikt/aksel",
+     "evidence": {"reused_by": [{"account": "digdir", "country": "Norway"}]}},
+]}]}
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -71,6 +86,8 @@ class Desktop(unittest.TestCase):
             body = self.fixtures["theme"]
         elif path == "countries":
             body = self.fixtures["countries"]
+        elif path == "highlights":
+            body = HIGHLIGHTS
         elif path == "repos":
             body = {"total": 1, "items": [self.fixtures["repo"]]}
         elif path.endswith("/context"):
@@ -87,6 +104,21 @@ class Desktop(unittest.TestCase):
 
     def layout(self):
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+    def test_worth_a_look_picks(self):
+        self.go("/")
+        strip = self.page.locator("#homepicks")
+        expect(strip).to_be_visible()
+        expect(strip.locator(".pick")).to_have_count(3)
+        expect(strip.locator(".pick").first).to_contain_text("New idea")
+        expect(strip).to_contain_text("Rising")
+        self.layout()
+        self.go("/highlights")
+        expect(self.page.locator("#app h1")).to_have_text("Worth a look")
+        expect(self.page.locator("#app .pick")).to_have_count(4)
+        expect(self.page.locator("#app")).to_contain_text("2 → 20 stars")
+        expect(self.page.locator("#app")).to_contain_text("Forked by digdir (Norway)")
+        self.layout()
 
     def test_offline_sample(self):
         self.mode = "offline"

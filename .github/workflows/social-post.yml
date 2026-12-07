@@ -1,12 +1,18 @@
 name: Social posts
 
-# Posts what the latest weekly scrape found to Mastodon and Bluesky. Kept out of
+# Builds the week's "Worth a look" picks and posts what the latest weekly scrape found to
+# Mastodon and Bluesky. Kept out of
 # scrape-and-publish.yml on purpose: the metadata pipeline uses no paid services, while this
 # job may make one small LLM call to pick novel projects.
 #
 # Scheduled: Monday 12:00 UTC, after the Sunday scrape (which often starts hours late).
 # Posts only when the SOCIAL_POSTING_ENABLED repository variable is "true"; otherwise dry run.
 # Manual runs: dry run unless "live" is ticked. Setup: docs/social-bot.md
+#
+# Every run that gets past the safety checks saves the highlights ledger (the week's picks and
+# every post sent) to highlights.json on the `highlights` branch. The site reads it from there,
+# and later runs reuse the week's picks and skip posts already sent. Dry runs save the picks too,
+# so a dry run on Monday morning shows exactly what the scheduled run will post.
 
 on:
   schedule:
@@ -31,6 +37,9 @@ on:
         required: false
         default: '3'
 
+permissions:
+  contents: write  # push highlights.json to the highlights branch
+
 concurrency:
   group: social-posts
   cancel-in-progress: false
@@ -53,6 +62,12 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Fetch the highlights ledger
+        run: |
+          if git fetch --depth=1 origin highlights 2>/dev/null; then
+            git show FETCH_HEAD:highlights.json > highlights.json || true
+          fi
+
       - name: Post
         env:
           SOCIAL_POSTING_ENABLED: ${{ github.event_name == 'schedule' && vars.SOCIAL_POSTING_ENABLED || github.event.inputs.live }}
@@ -67,11 +82,32 @@ jobs:
           SPOTLIGHTS: ${{ github.event.inputs.spotlights || '3' }}
           SCHEDULED: ${{ github.event_name == 'schedule' }}
         run: |
-          args=(--current-revision "$CURRENT" --spotlights "$SPOTLIGHTS" --out social-posts.json)
+          args=(--current-revision "$CURRENT" --spotlights "$SPOTLIGHTS" --ledger highlights.json --out social-posts.json)
           if [ -n "$PREVIOUS" ]; then args+=(--previous-revision "$PREVIOUS"); else args+=(--previous-scrape); fi
           # A scheduled run after a failed scrape must not repeat last week's posts.
           if [ "$SCHEDULED" = "true" ]; then args+=(--max-age-days 4); fi
           uv run --frozen python scripts/social_post.py "${args[@]}"
+
+      - name: Save the highlights ledger
+        if: always()
+        run: |
+          [ -s highlights.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          dir=$(mktemp -d)
+          if git fetch --depth=1 origin highlights 2>/dev/null; then
+            git worktree add --detach "$dir" FETCH_HEAD
+          else
+            git worktree add --detach "$dir"
+            git -C "$dir" checkout --orphan highlights-new
+            git -C "$dir" rm -rfq .
+          fi
+          cp highlights.json "$dir/highlights.json"
+          git -C "$dir" add highlights.json
+          if git -C "$dir" diff --cached --quiet; then echo "Ledger unchanged"; exit 0; fi
+          git -C "$dir" commit -qm "Highlights ledger: run ${{ github.run_number }}"
+          for i in 1 2 3 4; do git -C "$dir" push origin HEAD:refs/heads/highlights && exit 0; sleep $((i * 5)); done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         if: always()

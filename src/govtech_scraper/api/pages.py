@@ -21,6 +21,7 @@ from xml.sax.saxutils import escape
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 
+from .highlights import Highlights
 from .insights import Insights
 from .queries import Catalogue
 
@@ -49,6 +50,10 @@ STATIC_PAGES = {
         "This week",
         "New government repositories worth a look, themes on the move and star movers.",
     ),
+    "/highlights": (
+        "Worth a look",
+        "Every week's picks of new, rising and reused government code, with why each is interesting.",
+    ),
     "/reuse": (
         "Reuse",
         "Which governments reuse other governments' code, and the most reused repositories.",
@@ -75,11 +80,18 @@ STATIC_PAGES = {
 }
 FEED_SIZE = 50
 WEEK_FEED = ("/feeds/week.xml", "Open GovTech Index: new repositories")
+HIGHLIGHTS_FEED = ("/feeds/highlights.xml", "Open GovTech Index: worth a look")
 # Filters a search feed accepts, in the order they appear in its title.
 FEED_FILTERS = ("country", "domain", "tag", "kind", "language", "topic", "owner", "q")
 
 
-def add_site_routes(app: FastAPI, catalogue: Catalogue, insights: Insights, site_dir: Path) -> None:
+def add_site_routes(
+    app: FastAPI,
+    catalogue: Catalogue,
+    insights: Insights,
+    site_dir: Path,
+    highlights: Highlights | None = None,
+) -> None:
     template = (site_dir / "index.html").read_text()
 
     def shell(
@@ -120,7 +132,8 @@ def add_site_routes(app: FastAPI, catalogue: Catalogue, insights: Insights, site
 
     def static_page(path: str):
         title, description = STATIC_PAGES[path]
-        return lambda: shell(path, title, description)
+        feed = HIGHLIGHTS_FEED if path in ("/", "/highlights", "/week") else None
+        return lambda: shell(path, title, description, feed=feed)
 
     for path in STATIC_PAGES:
         app.add_api_route(path, static_page(path), methods=["GET"], include_in_schema=False)
@@ -240,6 +253,46 @@ def add_site_routes(app: FastAPI, catalogue: Catalogue, insights: Insights, site
             "/week",
             WEEK_FEED[1],
             "New government repositories worth a look.",
+        )
+
+    @app.get("/feeds/highlights.xml", include_in_schema=False)
+    def feed_highlights():
+        """Every visible pick from the recent weeks, newest week first."""
+        data = highlights.get() if highlights else {"weeks": []}
+        now = format_datetime(datetime.now(UTC))
+        parts = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>',
+            f"<title>{escape(HIGHLIGHTS_FEED[1])}</title>",
+            f"<link>{escape(SITE_URL + '/highlights')}</link>",
+            "<description>New, rising and reused government code picked each week.</description>",
+            f'<atom:link href="{escape(SITE_URL + HIGHLIGHTS_FEED[0])}" rel="self" type="application/rss+xml"/>',
+            f"<lastBuildDate>{now}</lastBuildDate>",
+            "<ttl>720</ttl>",
+        ]
+        count = 0
+        for week in data["weeks"]:
+            try:
+                day = datetime.fromisoformat(week["week_of"]).replace(tzinfo=UTC)
+                pub = f"<pubDate>{format_datetime(day)}</pubDate>"
+            except (TypeError, ValueError):
+                pub = ""
+            for p in week["picks"]:
+                if count >= FEED_SIZE:
+                    break
+                count += 1
+                title = f"{p['label']}: {p['title']}" if p.get("label") else p["title"]
+                body = f"{p.get('summary') or p.get('description') or ''} ({p.get('country') or ''})"
+                parts.append(
+                    f"<item><title>{escape(title)}</title><link>{escape(p['url'])}</link>"
+                    f'<guid isPermaLink="false">{escape(str(week["week_of"]) + ":" + str(p["id"]))}</guid>'
+                    f"{pub}<description>{escape(body)}</description></item>"
+                )
+        parts.append("</channel></rss>")
+        return Response(
+            "\n".join(parts),
+            media_type="application/rss+xml",
+            headers={"Cache-Control": "public, max-age=3600"},
         )
 
     @app.get("/feeds/theme/{theme}.xml", include_in_schema=False)
