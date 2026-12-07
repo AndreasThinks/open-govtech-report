@@ -729,7 +729,6 @@
       </div>
       <nav class="ways" aria-label="More ways into the index">
         <a href="#/week"><b>This week</b><span>New repositories and themes on the move</span></a>
-        <a href="#/highlights"><b>Worth a look</b><span>Each week's picks, with why they matter</span></a>
         <a href="#/reuse"><b>Reuse</b><span>Who forks whose code</span></a>
         <a href="#/building-blocks"><b>Building blocks</b><span>Components worth adopting</span></a>
         <a href="#/compare"><b>Compare</b><span>Two countries or themes side by side</span></a>
@@ -1293,7 +1292,7 @@
     </div></section>
     <section class="sec pad" id="weekpicks" hidden><div class="in">
       <div class="thead"><h2>Worth a look</h2><a class="more" href="#/highlights">Earlier weeks →</a></div>
-      <p class="sub">This week's picks, each with a one-line reason. <span class="mono">New idea</span> is a project that looks genuinely new; <span class="mono">Rising</span> is a young repository gaining stars fast for its size; <span class="mono">Reused</span> means another government just forked it; <span class="mono">Update</span> is an earlier pick that has since caught on.</p>
+      <p class="sub">This week's picks, each with a one-line reason: <b>new ideas</b>, young projects <b>rising</b> fast for their size, code another government has just <b>reused</b>, and <b>updates</b> on earlier picks that have since caught on.</p>
       <div class="picks"></div>
     </div></section>
     <section class="sec pad"><div class="in"><div class="two">
@@ -1319,7 +1318,7 @@
     const h = await data.highlights();
     app.innerHTML = `
     <section class="phead pad"><div class="in">
-      <div class="crumb"><a href="#/">Overview</a> / Worth a look</div>
+      <div class="crumb"><a href="#/">Overview</a> / <a href="#/week">This week</a> / Worth a look</div>
       <h1>Worth a look</h1>
       <p>Every week, a few repositories picked from the scrape: new ideas, young projects catching on, code another government has just reused, and new government bodies. Each comes with a one-line reason. The same picks are posted on Mastodon and Bluesky.</p>
     </div></section>
@@ -1667,7 +1666,7 @@
     const [path, query = ""] = raw.split("?");
     const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
     const page = parts[0] || "overview";
-    const section = { theme: "themes", repo: "repos", country: "countries", account: "countries", method: "about" }[page] || page;
+    const section = { theme: "themes", repo: "repos", country: "countries", account: "countries", method: "about", highlights: "week" }[page] || page;
     document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === section));
     try {
       if (page === "overview") pageOverview();
