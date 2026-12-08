@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-07T18:21:19+00:00",
+  "updated_at": "2026-12-08T22:50:06+00:00",
   "weeks": [
     {
       "week_of": "2026-12-06",
@@ -193,6 +193,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.bsky.social/post/3n3z4xp5d7t2l"
           },
           "posted_at": "2026-12-06T15:26:22.626866Z"
+        },
+        "pick:rising:https://github.com/nasa/earthdata-mcp": {
+          "kind": "pick",
+          "text": "📈 Catching on: earthdata-mcp, from nasa (U.S. Federal)\nMCP server giving LLM agents direct search access to NASA's Common Metadata Repository of Earth science data. 43 → 50 stars since 8 Nov.\nhttps://www.govtechindex.cloud/repo/nasa/earthdata-mcp",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117753132187456521",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n46woyeqfj26"
+          },
+          "posted_at": "2026-12-08T22:50:06+00:00"
         }
       }
     }
