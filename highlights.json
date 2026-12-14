@@ -1,7 +1,222 @@
 {
   "version": 1,
-  "updated_at": "2026-12-10T01:59:00+00:00",
+  "updated_at": "2026-12-14T02:59:14+00:00",
   "weeks": [
+    {
+      "week_of": "2026-12-13",
+      "scrape_timestamp": "2026-12-13T16:50:07.394735+00:00",
+      "built_at": "2026-12-14T02:57:49+00:00",
+      "method": "llm",
+      "picks": [
+        {
+          "id": "new:https://github.com/GSA/the_collector",
+          "kind": "new",
+          "key": "https://github.com/GSA/the_collector",
+          "title": "GSA/the_collector",
+          "country": "U.S. Federal",
+          "description": "Read-only external source connectors and content-addressed provenance bucket (collector.receipt/v1) for feeding business context/files to other agents.",
+          "url": "https://www.govtechindex.cloud/repo/GSA/the_collector",
+          "source_url": "https://github.com/GSA/the_collector",
+          "stars": 0,
+          "language": "Python",
+          "created_at": "2026-12-09T18:01:18Z",
+          "evidence": {},
+          "score": 10.404,
+          "summary": "Read-only connectors that collect business files and record a content-addressed provenance trail for AI agents to use.",
+          "hidden": false
+        },
+        {
+          "id": "new:https://github.com/NationalBankBelgium/gitlab-agent-board",
+          "kind": "new",
+          "key": "https://github.com/NationalBankBelgium/gitlab-agent-board",
+          "title": "NationalBankBelgium/gitlab-agent-board",
+          "country": "Belgium",
+          "description": "A canvas for supervising several GitHub Copilot agent sessions collaborating on a GitLab repository",
+          "url": "https://www.govtechindex.cloud/repo/NationalBankBelgium/gitlab-agent-board",
+          "source_url": "https://github.com/NationalBankBelgium/gitlab-agent-board",
+          "stars": 1,
+          "language": "JavaScript",
+          "created_at": "2026-12-08T07:04:08Z",
+          "evidence": {},
+          "score": 10.052,
+          "summary": "Canvas for supervising several GitHub Copilot agent sessions working together on one GitLab repository.",
+          "hidden": false
+        },
+        {
+          "id": "new:https://github.com/miljodir/stangfiske-i-sjo",
+          "kind": "new",
+          "key": "https://github.com/miljodir/stangfiske-i-sjo",
+          "title": "miljodir/stangfiske-i-sjo",
+          "country": "Norway",
+          "description": "Konsept for fangstrapportering stangfiske i sjø",
+          "url": "https://www.govtechindex.cloud/repo/miljodir/stangfiske-i-sjo",
+          "source_url": "https://github.com/miljodir/stangfiske-i-sjo",
+          "stars": 0,
+          "language": "JavaScript",
+          "created_at": "2026-12-03T14:56:57Z",
+          "evidence": {},
+          "score": 9.391,
+          "summary": "Concept for Norwegian anglers to report catches at sea through an online form, as a new citizen reporting service.",
+          "hidden": false
+        },
+        {
+          "id": "rising:https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek",
+          "kind": "rising",
+          "key": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek",
+          "title": "BSI-Bund/Stand-der-Technik-Bibliothek",
+          "country": "Germany",
+          "description": "Über die Stand-der-Technik-Bibliothek stellt das BSI seine Vorschriften und Richtlinien in einem maschinenlesbaren Format bereit. Inhalte werden hier sukzessive ergänzt.",
+          "url": "https://www.govtechindex.cloud/repo/BSI-Bund/Stand-der-Technik-Bibliothek",
+          "source_url": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek",
+          "stars": 419,
+          "language": null,
+          "created_at": "2025-09-15T12:08:11Z",
+          "evidence": {
+            "stars_before": 402,
+            "stars_now": 419,
+            "since": "2026-11-15"
+          },
+          "score": 0.041,
+          "summary": "BSI publishes its technical rules and guidelines in machine-readable form, so they can be consumed by tools.",
+          "hidden": false
+        },
+        {
+          "id": "rising:https://github.com/datagouv/datagouv-mcp",
+          "kind": "rising",
+          "key": "https://github.com/datagouv/datagouv-mcp",
+          "title": "datagouv/datagouv-mcp",
+          "country": "France",
+          "description": "Official data.gouv.fr Model Context Protocol (MCP) server that allows AI chatbots to search, explore, and analyze datasets from the French national Open Data platform, directly through conversation.",
+          "url": "https://www.govtechindex.cloud/repo/datagouv/datagouv-mcp",
+          "source_url": "https://github.com/datagouv/datagouv-mcp",
+          "stars": 1647,
+          "language": "Python",
+          "created_at": "2025-11-25T09:23:15Z",
+          "evidence": {
+            "stars_before": 1610,
+            "stars_now": 1647,
+            "since": "2026-11-15"
+          },
+          "score": 0.023,
+          "summary": "Official MCP server letting AI chatbots search and analyse French open datasets from data.gouv.fr through conversation.",
+          "hidden": false
+        },
+        {
+          "id": "reused:https://github.com/open-formulieren/open-forms",
+          "kind": "reused",
+          "key": "https://github.com/open-formulieren/open-forms",
+          "title": "open-formulieren/open-forms",
+          "country": "Netherlands",
+          "description": "Smart and dynamic forms",
+          "url": "https://www.govtechindex.cloud/repo/open-formulieren/open-forms",
+          "source_url": "https://github.com/open-formulieren/open-forms",
+          "stars": 65,
+          "language": "Python",
+          "created_at": "2020-08-12T15:06:09Z",
+          "evidence": {
+            "reused_by": [
+              {
+                "account": "Gemeente-DenHaag",
+                "country": "Netherlands"
+              }
+            ]
+          },
+          "score": 1.419,
+          "summary": "Open-source builder for smart, dynamic online forms, reused by The Hague for its citizen-facing services.",
+          "hidden": false
+        },
+        {
+          "id": "reused:https://github.com/open-zaak/open-zaak",
+          "kind": "reused",
+          "key": "https://github.com/open-zaak/open-zaak",
+          "title": "open-zaak/open-zaak",
+          "country": "Netherlands",
+          "description": "A modern, open-source data- and services-layer to enable zaakgericht werken, a Dutch approach to case management.",
+          "url": "https://www.govtechindex.cloud/repo/open-zaak/open-zaak",
+          "source_url": "https://github.com/open-zaak/open-zaak",
+          "stars": 61,
+          "language": "Python",
+          "created_at": "2019-07-26T15:12:06Z",
+          "evidence": {
+            "reused_by": [
+              {
+                "account": "GemeenteUtrecht",
+                "country": "Netherlands"
+              }
+            ]
+          },
+          "score": 1.413,
+          "summary": "Open-source data and services layer for case management, reused by the Utrecht municipality.",
+          "hidden": false
+        },
+        {
+          "id": "new_body:knaw-huc",
+          "kind": "new_body",
+          "key": "knaw-huc",
+          "title": "knaw-huc",
+          "country": "Netherlands",
+          "description": "tools for globalise tasks",
+          "url": "https://www.govtechindex.cloud/account/knaw-huc",
+          "source_url": "https://github.com/knaw-huc",
+          "stars": 129,
+          "language": null,
+          "created_at": "",
+          "evidence": {
+            "repos": 270
+          },
+          "score": 270.0,
+          "summary": "270 public repos, including globalise-tools: tools for globalise tasks",
+          "hidden": false
+        }
+      ],
+      "posts": {
+        "digest": {
+          "kind": "digest",
+          "text": "📦 This week in the Open GovTech Index: 2,734 new public repos from 201 government accounts in 34 places.\nBusiest: Netherlands (2,057), Bolivia (113), U.S. Military and Intelligence (104).\nNow tracking 106,069 public repos across 75 places.\nhttps://www.govtechindex.cloud/week\n#GovTech #OpenSource",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117782417916857357",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4lwuloq4s2c"
+          },
+          "posted_at": "2026-12-14T02:57:51+00:00"
+        },
+        "new_account:knaw-huc": {
+          "kind": "new_account",
+          "text": "🏛️ New in the Open GovTech Index: knaw-huc (Netherlands)\n270 public repos, most recently active: textannoviz.\nhttps://www.govtechindex.cloud/account/knaw-huc",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117782419288634467",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4lwv7irpi2z"
+          },
+          "posted_at": "2026-12-14T02:58:11+00:00"
+        },
+        "new_account:DANS-KNAW": {
+          "kind": "new_account",
+          "text": "🏛️ New in the Open GovTech Index: DANS-KNAW (Netherlands)\n205 public repos, most recently active: dans-dataverse-client-lib (A Java client library for Dataverse).\nhttps://www.govtechindex.cloud/account/DANS-KNAW",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117782420653773143",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4lwvt7cla25"
+          },
+          "posted_at": "2026-12-14T02:58:32+00:00"
+        },
+        "new_account:VNG-Realisatie": {
+          "kind": "new_account",
+          "text": "🏛️ New in the Open GovTech Index: VNG-Realisatie (Netherlands)\n146 public repos, most recently active: VNG-API-Lab (Deze repository bevat de API-standaarden, gedeelde schemas en patronen voor de VNG Interactie API's.).\nhttps://www.govtechindex.cloud/account/VNG-Realisatie",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117782422023200379",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4lwwh6jxn26"
+          },
+          "posted_at": "2026-12-14T02:58:53+00:00"
+        },
+        "new_accounts_rollup": {
+          "kind": "new_accounts_rollup",
+          "text": "Also new this week: HuygensING (Netherlands), rivm-syso (Netherlands), SURFnet (Netherlands), GemeenteNijmegen (Netherlands), ICTU (Netherlands), TNO (Netherlands), gitlab.softwarelibre.gob.bo/adsib (Bolivia), OpenWebconcept (Netherlands) and 53 more.\nhttps://www.govtechindex.cloud/countries",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117782423390957260",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4lwx2vd6w2l"
+          },
+          "posted_at": "2026-12-14T02:59:14+00:00"
+        }
+      }
+    },
     {
       "week_of": "2026-12-06",
       "scrape_timestamp": "2026-12-06T11:01:19.865620+00:00",
