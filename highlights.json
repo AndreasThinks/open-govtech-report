@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-14T02:59:14+00:00",
+  "updated_at": "2026-12-15T09:10:45+00:00",
   "weeks": [
     {
       "week_of": "2026-12-13",
@@ -214,6 +214,24 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4lwx2vd6w2l"
           },
           "posted_at": "2026-12-14T02:59:14+00:00"
+        },
+        "pick:new:https://github.com/GSA/the_collector": {
+          "kind": "pick",
+          "text": "✨ New government project: the_collector, from GSA (U.S. Federal)\nRead-only connectors that collect business files and record a content-addressed provenance trail for AI agents to use.\nhttps://www.govtechindex.cloud/repo/GSA/the_collector",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117789545230188393",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4p45plbcz2i"
+          },
+          "posted_at": "2026-12-15T09:10:25+00:00"
+        },
+        "pick:rising:https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek": {
+          "kind": "pick",
+          "text": "📈 Catching on: Stand-der-Technik-Bibliothek, from BSI-Bund (Germany)\nBSI publishes its technical rules and guidelines in machine-readable form, so they can be consumed by tools. 402 → 419 stars since 15 Nov.\nhttps://www.govtechindex.cloud/repo/BSI-Bund/Stand-der-Technik-Bibliothek",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117789546591738972",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4p46dawe52p"
+          },
+          "posted_at": "2026-12-15T09:10:45+00:00"
         }
       }
     },
