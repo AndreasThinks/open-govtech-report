@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-15T09:10:45+00:00",
+  "updated_at": "2026-12-16T05:24:50+00:00",
   "weeks": [
     {
       "week_of": "2026-12-13",
@@ -232,6 +232,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4p46dawe52p"
           },
           "posted_at": "2026-12-15T09:10:45+00:00"
+        },
+        "pick:reused:https://github.com/open-formulieren/open-forms": {
+          "kind": "pick",
+          "text": "🔁 Reused: open-forms, from open-formulieren (Netherlands)\nOpen-source builder for smart, dynamic online forms, reused by The Hague for its citizen-facing services. Just forked by 1 other government account in Netherlands.\nhttps://www.govtechindex.cloud/repo/open-formulieren/open-forms",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117794320535584173",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4r7zbtcru2n"
+          },
+          "posted_at": "2026-12-16T05:24:50+00:00"
         }
       }
     },
