@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16T05:24:50+00:00",
+  "updated_at": "2026-12-17T17:27:55+00:00",
   "weeks": [
     {
       "week_of": "2026-12-13",
@@ -241,6 +241,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4r7zbtcru2n"
           },
           "posted_at": "2026-12-16T05:24:50+00:00"
+        },
+        "pick:new:https://github.com/NationalBankBelgium/gitlab-agent-board": {
+          "kind": "pick",
+          "text": "✨ New government project: gitlab-agent-board, from NationalBankBelgium (Belgium)\nCanvas for supervising several GitHub Copilot agent sessions working together on one GitLab repository.\nhttps://www.govtechindex.cloud/repo/NationalBankBelgium/gitlab-agent-board",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117802826136948093",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4uyv62z2q26"
+          },
+          "posted_at": "2026-12-17T17:27:55+00:00"
         }
       }
     },
