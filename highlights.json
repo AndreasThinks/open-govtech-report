@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T17:27:55+00:00",
+  "updated_at": "2026-12-18T17:07:55+00:00",
   "weeks": [
     {
       "week_of": "2026-12-13",
@@ -250,6 +250,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4uyv62z2q26"
           },
           "posted_at": "2026-12-17T17:27:55+00:00"
+        },
+        "pick:rising:https://github.com/datagouv/datagouv-mcp": {
+          "kind": "pick",
+          "text": "📈 Catching on: datagouv-mcp, from datagouv (France)\nOfficial MCP server letting AI chatbots search and analyse French open datasets from data.gouv.fr through conversation. 1,610 → 1,647 stars since 15 Nov.\nhttps://www.govtechindex.cloud/repo/datagouv/datagouv-mcp",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117808409758961589",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4xiacobsw23"
+          },
+          "posted_at": "2026-12-18T17:07:55+00:00"
         }
       }
     },
