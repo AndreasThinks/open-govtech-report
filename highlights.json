@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-18T17:07:55+00:00",
+  "updated_at": "2026-12-19T16:16:28+00:00",
   "weeks": [
     {
       "week_of": "2026-12-13",
@@ -259,6 +259,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4xiacobsw23"
           },
           "posted_at": "2026-12-18T17:07:55+00:00"
+        },
+        "pick:reused:https://github.com/open-zaak/open-zaak": {
+          "kind": "pick",
+          "text": "🔁 Reused: open-zaak, from open-zaak (Netherlands)\nOpen-source data and services layer for case management, reused by the Utrecht municipality. Just forked by 1 other government account in Netherlands.\nhttps://www.govtechindex.cloud/repo/open-zaak/open-zaak",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117813869800720667",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n4zvtammdj26"
+          },
+          "posted_at": "2026-12-19T16:16:28+00:00"
         }
       }
     },
