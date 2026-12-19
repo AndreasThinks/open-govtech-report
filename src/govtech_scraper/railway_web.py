@@ -170,7 +170,10 @@ def create_verified_app(snapshot: VerifiedSnapshot, *, source_commit: str | None
     from .api.app import create_app
     from .api.queries import Catalogue
 
-    app = create_app(Catalogue(str(snapshot.path)))
+    # The published snapshot is WAL-mode. A plain read-only connection would create
+    # -wal/-shm files beside it, and if the process is killed they survive into the
+    # restart, where bootstrap refuses the "active" target and the service crash-loops.
+    app = create_app(Catalogue(str(snapshot.path), immutable=True))
     health = {
         'healthy': True, 'source_commit': os.environ.get('RAILWAY_GIT_COMMIT_SHA') or source_commit,
         'dataset_sha': snapshot.dataset_sha, 'db_sha256': snapshot.db_sha256,

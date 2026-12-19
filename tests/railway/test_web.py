@@ -344,3 +344,21 @@ def test_readiness_prefers_actual_railway_source(bundle, tmp_path, monkeypatch):
     app = create_verified_app(snapshot, source_commit='e' * 40)
     route = next(route for route in app.routes if getattr(route, 'path', None) == '/healthz')
     assert route.endpoint()['source_commit'] == 'e' * 40
+
+
+def test_serving_leaves_no_sidecars_so_restart_after_kill_boots(bundle, tmp_path):
+    """Regression for 2026-12-19: a killed web process left -wal/-shm beside the
+    WAL-mode snapshot, so every in-container restart refused the target."""
+    source, make = bundle
+    assert source.read_bytes()[18:20] == b'\x02\x02'  # WAL mode, like production
+    data, manifest = make()
+    target = tmp_path / 'public.db'
+    snapshot = bootstrap(URL, target, opener=transport(data, manifest))
+    app = create_verified_app(snapshot, source_commit='c' * 40)
+    with TestClient(app) as client:
+        assert client.get('/v1/stats').status_code == 200
+        assert client.get('/').status_code == 200
+        # Still serving (as if killed now): nothing may sit beside the snapshot.
+        assert not target.with_name('public.db-wal').exists()
+        assert not target.with_name('public.db-shm').exists()
+    assert bootstrap(URL, target, opener=transport(data, manifest)).path == target
