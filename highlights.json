@@ -1,7 +1,204 @@
 {
   "version": 1,
-  "updated_at": "2026-12-19T16:16:28+00:00",
+  "updated_at": "2026-12-20T16:32:55+00:00",
   "weeks": [
+    {
+      "week_of": "2026-12-20",
+      "scrape_timestamp": "2026-12-20T08:50:34.821560+00:00",
+      "built_at": "2026-12-20T16:32:13+00:00",
+      "method": "llm",
+      "picks": [
+        {
+          "id": "new:https://github.com/MTES-MCT/mon-trajet-travail",
+          "kind": "new",
+          "key": "https://github.com/MTES-MCT/mon-trajet-travail",
+          "title": "MTES-MCT/mon-trajet-travail",
+          "country": "France",
+          "description": "Aider les agents publics à changer leurs trajets domicile-travail",
+          "url": "https://www.govtechindex.cloud/repo/MTES-MCT/mon-trajet-travail",
+          "source_url": "https://github.com/MTES-MCT/mon-trajet-travail",
+          "stars": 1,
+          "language": "Python",
+          "created_at": "2026-12-15T14:12:42Z",
+          "evidence": {},
+          "score": 11.419,
+          "summary": "Helps public agents work out and change their home-to-work commutes to support travel planning.",
+          "hidden": false
+        },
+        {
+          "id": "new:https://github.com/uswds/aloud",
+          "kind": "new",
+          "key": "https://github.com/uswds/aloud",
+          "title": "uswds/aloud",
+          "country": "U.S. Federal",
+          "description": "Drives real screen readers on mobile apps and the web, captures what they speak, and turns the evidence into a draft OpenACR. Moved from IRS-Public/aloud.",
+          "url": "https://www.govtechindex.cloud/repo/uswds/aloud",
+          "source_url": "https://github.com/uswds/aloud",
+          "stars": 0,
+          "language": "JavaScript",
+          "created_at": "2026-12-15T18:22:06Z",
+          "evidence": {},
+          "score": 10.006,
+          "summary": "Runs real screen readers on apps and websites, records their speech, and drafts an OpenACR accessibility report from the evidence.",
+          "hidden": false
+        },
+        {
+          "id": "new:https://github.com/psrc/HAPT-plus",
+          "kind": "new",
+          "key": "https://github.com/psrc/HAPT-plus",
+          "title": "psrc/HAPT-plus",
+          "country": "U.S. Special District",
+          "description": "Python port and update of the Dept. of Commerce Housing for All Planning Tool (HAPT)",
+          "url": "https://www.govtechindex.cloud/repo/psrc/HAPT-plus",
+          "source_url": "https://github.com/psrc/HAPT-plus",
+          "stars": 0,
+          "language": "Jupyter Notebook",
+          "created_at": "2026-12-18T18:57:19Z",
+          "evidence": {},
+          "score": 8.678,
+          "summary": "Python port and update of the US Commerce Department's Housing for All Planning Tool for housing planning analysis.",
+          "hidden": false
+        },
+        {
+          "id": "rising:https://github.com/it-at-m/parkhausradar",
+          "kind": "rising",
+          "key": "https://github.com/it-at-m/parkhausradar",
+          "title": "it-at-m/parkhausradar",
+          "country": "Germany",
+          "description": "Live occupancy of the parking garages in Munich's city center on an interactive map.",
+          "url": "https://www.govtechindex.cloud/repo/it-at-m/parkhausradar",
+          "source_url": "https://github.com/it-at-m/parkhausradar",
+          "stars": 5,
+          "language": "TypeScript",
+          "created_at": "2026-07-10T11:19:09Z",
+          "evidence": {
+            "stars_before": 0,
+            "stars_now": 5,
+            "since": "2026-11-22"
+          },
+          "score": 0.5,
+          "summary": "Live occupancy map of Munich city-centre parking garages, showing free spaces to help drivers find parking.",
+          "hidden": false
+        },
+        {
+          "id": "rising:https://github.com/etalab-ia/codebox",
+          "kind": "rising",
+          "key": "https://github.com/etalab-ia/codebox",
+          "title": "etalab-ia/codebox",
+          "country": "France",
+          "description": "Sandbox de R&D : backend OpenCode dans un conteneur isolé, piloté par le TUI natif (piste exécution distante pour Albert Code)",
+          "url": "https://www.govtechindex.cloud/repo/etalab-ia/codebox",
+          "source_url": "https://github.com/etalab-ia/codebox",
+          "stars": 13,
+          "language": "Go",
+          "created_at": "2026-09-08T14:29:11Z",
+          "evidence": {
+            "stars_before": 6,
+            "stars_now": 13,
+            "since": "2026-11-22"
+          },
+          "score": 0.438,
+          "summary": "R&D sandbox running the OpenCode coding agent in an isolated container, controlled through its native terminal interface.",
+          "hidden": false
+        },
+        {
+          "id": "reused:https://github.com/ukaea/PROCESS",
+          "kind": "reused",
+          "key": "https://github.com/ukaea/PROCESS",
+          "title": "ukaea/PROCESS",
+          "country": "U.K. Central",
+          "description": "PROCESS is a systems code at UKAEA that calculates in a self-consistent manner the parameters of a fusion power plant with a specified performance, ensuring that its operating limits are not violated, and with the option to optimise to a given function of these parameters.",
+          "url": "https://www.govtechindex.cloud/repo/ukaea/PROCESS",
+          "source_url": "https://github.com/ukaea/PROCESS",
+          "stars": 79,
+          "language": "Python",
+          "created_at": "2023-07-04T14:27:57Z",
+          "evidence": {
+            "reused_by": [
+              {
+                "account": "Fusion-Power-Plant-Framework",
+                "country": "U.K. Central"
+              }
+            ]
+          },
+          "score": 1.438,
+          "summary": "Systems code that calculates fusion power plant parameters under set performance limits, with optional optimisation; now reused.",
+          "hidden": false
+        },
+        {
+          "id": "reused:https://gitlab.opencode.de/f13/microservices/agentic-orchestrator",
+          "kind": "reused",
+          "key": "https://gitlab.opencode.de/f13/microservices/agentic-orchestrator",
+          "title": "gitlab.opencode.de/f13/microservices/agentic-orchestrator",
+          "country": "Germany",
+          "description": "Agent ist ein mehrmandantenfähiger Agent-Orchestrator. Der Orchestrator plant LLM-getriebene Läufe, ruft Tools\r\nüber MCP-Endpoints auf und setzt vor jeden Tool-Call eine Pre-Call-Chain aus\r\nOPA-Policy und Human-in-the-Loop.",
+          "url": "https://www.govtechindex.cloud/repo/gitlab.opencode.de/f13/microservices/agentic-orchestrator",
+          "source_url": "https://gitlab.opencode.de/f13/microservices/agentic-orchestrator",
+          "stars": 1,
+          "language": "Python",
+          "created_at": "2026-06-02T11:58:19.468Z",
+          "evidence": {
+            "reused_by": [
+              {
+                "account": "gitlab.opencode.de/f13-betrieb",
+                "country": "Germany"
+              }
+            ]
+          },
+          "score": 1.069,
+          "summary": "Multi-tenant LLM agent orchestrator calling MCP tools, with OPA policy checks and human approval before each call.",
+          "hidden": false
+        },
+        {
+          "id": "new_body:gitlab.opencode.de/moinboard",
+          "kind": "new_body",
+          "key": "gitlab.opencode.de/moinboard",
+          "title": "gitlab.opencode.de/moinboard",
+          "country": "Germany",
+          "description": "",
+          "url": "https://gitlab.opencode.de/moinboard",
+          "source_url": "https://gitlab.opencode.de/moinboard",
+          "stars": 0,
+          "language": null,
+          "created_at": "",
+          "evidence": {
+            "repos": 5
+          },
+          "score": 5.0,
+          "summary": "5 public repos, including moinboard-typo3-sitepackage",
+          "hidden": false
+        }
+      ],
+      "posts": {
+        "digest": {
+          "kind": "digest",
+          "text": "📦 This week in the Open GovTech Index: 320 new public repos from 141 government accounts in 18 places.\nBusiest: Germany (68), U.K. Central (53), France (34).\nNow tracking 106,042 public repos across 75 places.\nhttps://www.govtechindex.cloud/week\n#GovTech #OpenSource",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117819594094692666",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n54h6eehvo26"
+          },
+          "posted_at": "2026-12-20T16:32:14+00:00"
+        },
+        "new_account:gitlab.opencode.de/moinboard": {
+          "kind": "new_account",
+          "text": "🏛️ New in the Open GovTech Index: gitlab.opencode.de/moinboard (Germany)\n5 public repos, most recently active: moinboard-typo3-sitepackage.\nhttps://gitlab.opencode.de/moinboard",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117819595473607331",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n54h6xt2i42p"
+          },
+          "posted_at": "2026-12-20T16:32:35+00:00"
+        },
+        "new_account:gitlab.inria.fr/poseidon_v0.1": {
+          "kind": "new_account",
+          "text": "🏛️ New in the Open GovTech Index: gitlab.inria.fr/poseidon_v0.1 (France)\n4 public repos, most recently active: poseidon_v0.1.\nhttps://gitlab.inria.fr/poseidon_v0.1",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117819596810779564",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n54h7lfy4t2f"
+          },
+          "posted_at": "2026-12-20T16:32:55+00:00"
+        }
+      }
+    },
     {
       "week_of": "2026-12-13",
       "scrape_timestamp": "2026-12-13T16:50:07.394735+00:00",
