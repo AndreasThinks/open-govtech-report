@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-20T16:32:55+00:00",
+  "updated_at": "2026-12-21T20:36:59+00:00",
   "weeks": [
     {
       "week_of": "2026-12-20",
@@ -196,6 +196,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n54h7lfy4t2f"
           },
           "posted_at": "2026-12-20T16:32:55+00:00"
+        },
+        "pick:new:https://github.com/MTES-MCT/mon-trajet-travail": {
+          "kind": "pick",
+          "text": "✨ New government project: mon-trajet-travail, from MTES-MCT (France)\nHelps public agents work out and change their home-to-work commutes to support travel planning.\nhttps://www.govtechindex.cloud/repo/MTES-MCT/mon-trajet-travail",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117826218816270174",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n57fcwmhjh2p"
+          },
+          "posted_at": "2026-12-21T20:36:59+00:00"
         }
       }
     },
