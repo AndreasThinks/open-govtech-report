@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-21T20:36:59+00:00",
+  "updated_at": "2026-12-22T18:31:38+00:00",
   "weeks": [
     {
       "week_of": "2026-12-20",
@@ -205,6 +205,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n57fcwmhjh2p"
           },
           "posted_at": "2026-12-21T20:36:59+00:00"
+        },
+        "pick:rising:https://github.com/it-at-m/parkhausradar": {
+          "kind": "pick",
+          "text": "📈 Catching on: parkhausradar, from it-at-m (Germany)\nLive occupancy map of Munich city-centre parking garages, showing free spaces to help drivers find parking. 0 → 5 stars since 22 Nov.\nhttps://www.govtechindex.cloud/repo/it-at-m/parkhausradar",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117831388137348896",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5borot4j42w"
+          },
+          "posted_at": "2026-12-22T18:31:38+00:00"
         }
       }
     },
