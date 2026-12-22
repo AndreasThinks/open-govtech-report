@@ -81,8 +81,13 @@ class RepoDetail(RepoSummary):
 class Catalogue:
     """Query facade over one database file."""
 
-    def __init__(self, db_path: str | None = None, taxonomy: Taxonomy | None = None):
+    def __init__(self, db_path: str | None = None, taxonomy: Taxonomy | None = None,
+                 *, immutable: bool = False):
         self.db_path = db_path or os.getenv("GOVTECH_DB", "govtech.db")
+        # immutable=1 tells SQLite the file never changes, so it takes no locks and
+        # never creates -wal/-shm sidecars, even for a WAL-mode snapshot. Only safe
+        # when nothing writes the file, such as the verified Railway snapshot.
+        self._uri_flags = "mode=ro&immutable=1" if immutable else "mode=ro"
         if not os.path.exists(self.db_path):
             raise FileNotFoundError(f"Database not found: {self.db_path}")
         self.taxonomy = taxonomy or load_taxonomy()
@@ -100,7 +105,7 @@ class Catalogue:
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"file:{self.db_path}?{self._uri_flags}", uri=True)
         conn.row_factory = sqlite3.Row
         conn.create_function("evidence_metadata_hash", 20, self._evidence_metadata_hash)
         try:
