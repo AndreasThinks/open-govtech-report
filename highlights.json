@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-22T18:31:38+00:00",
+  "updated_at": "2026-12-23T18:26:26+00:00",
   "weeks": [
     {
       "week_of": "2026-12-20",
@@ -214,6 +214,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5borot4j42w"
           },
           "posted_at": "2026-12-22T18:31:38+00:00"
+        },
+        "pick:reused:https://github.com/ukaea/PROCESS": {
+          "kind": "pick",
+          "text": "🔁 Reused: PROCESS, from ukaea (U.K. Central)\nSystems code that calculates fusion power plant parameters under set performance limits, with optional optimisation; now reused. Just forked by 1 other government account in U.K. Central.\nhttps://www.govtechindex.cloud/repo/ukaea/PROCESS",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117837030060641869",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5e6xcwexz2c"
+          },
+          "posted_at": "2026-12-23T18:26:26+00:00"
         }
       }
     },
