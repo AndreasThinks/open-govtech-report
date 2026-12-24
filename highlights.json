@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-23T18:26:26+00:00",
+  "updated_at": "2026-12-24T18:05:15+00:00",
   "weeks": [
     {
       "week_of": "2026-12-20",
@@ -223,6 +223,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5e6xcwexz2c"
           },
           "posted_at": "2026-12-23T18:26:26+00:00"
+        },
+        "pick:new:https://github.com/uswds/aloud": {
+          "kind": "pick",
+          "text": "✨ New government project: aloud, from uswds (U.S. Federal)\nRuns real screen readers on apps and websites, records their speech, and drafts an OpenACR accessibility report from the evidence.\nhttps://www.govtechindex.cloud/repo/uswds/aloud",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117842609052232088",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5goaea74n2c"
+          },
+          "posted_at": "2026-12-24T18:05:15+00:00"
         }
       }
     },
