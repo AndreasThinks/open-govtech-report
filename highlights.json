@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-24T18:05:15+00:00",
+  "updated_at": "2026-12-25T18:06:04+00:00",
   "weeks": [
     {
       "week_of": "2026-12-20",
@@ -232,6 +232,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5goaea74n2c"
           },
           "posted_at": "2026-12-24T18:05:15+00:00"
+        },
+        "pick:rising:https://github.com/etalab-ia/codebox": {
+          "kind": "pick",
+          "text": "📈 Catching on: codebox, from etalab-ia (France)\nR&D sandbox running the OpenCode coding agent in an isolated container, controlled through its native terminal interface. 6 → 13 stars since 22 Nov.\nhttps://www.govtechindex.cloud/repo/etalab-ia/codebox",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117848274612370531",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5j6qqwh6q2c"
+          },
+          "posted_at": "2026-12-25T18:06:04+00:00"
         }
       }
     },
