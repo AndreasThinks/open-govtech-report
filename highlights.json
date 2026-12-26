@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-25T18:06:04+00:00",
+  "updated_at": "2026-12-26T17:09:02+00:00",
   "weeks": [
     {
       "week_of": "2026-12-20",
@@ -241,6 +241,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5j6qqwh6q2c"
           },
           "posted_at": "2026-12-25T18:06:04+00:00"
+        },
+        "pick:reused:https://gitlab.opencode.de/f13/microservices/agentic-orchestrator": {
+          "kind": "pick",
+          "text": "🔁 Reused: agentic-orchestrator, from microservices (Germany)\nMulti-tenant LLM agent orchestrator calling MCP tools, with OPA policy checks and human… Just forked by 1 other government account in Germany.\nhttps://www.govtechindex.cloud/repo/gitlab.opencode.de/f13/microservices/agentic-orchestrator",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117853712625745610",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5llzobvgs2d"
+          },
+          "posted_at": "2026-12-26T17:09:02+00:00"
         }
       }
     },
