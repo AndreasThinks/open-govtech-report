@@ -1,7 +1,119 @@
 {
   "version": 1,
-  "updated_at": "2026-12-26T17:09:02+00:00",
+  "updated_at": "2026-12-27T17:38:39+00:00",
   "weeks": [
+    {
+      "week_of": "2026-12-27",
+      "scrape_timestamp": "2026-12-27T08:46:31.005354+00:00",
+      "built_at": "2026-12-27T17:38:38+00:00",
+      "method": "llm",
+      "picks": [
+        {
+          "id": "new:https://github.com/ECCC-MSC/boreal-io",
+          "kind": "new",
+          "key": "https://github.com/ECCC-MSC/boreal-io",
+          "title": "ECCC-MSC/boreal-io",
+          "country": "Canada",
+          "description": "Mojo-accelerated RPN FST and BURP I/O to DataFrames and CF xarray cubes",
+          "url": "https://www.govtechindex.cloud/repo/ECCC-MSC/boreal-io",
+          "source_url": "https://github.com/ECCC-MSC/boreal-io",
+          "stars": 0,
+          "language": "Python",
+          "created_at": "2026-12-22T14:08:27Z",
+          "evidence": {},
+          "score": 10.55,
+          "summary": "Mojo-accelerated readers for RPN and BURP weather data files, converting them to DataFrames and CF-compliant xarray cubes.",
+          "hidden": false
+        },
+        {
+          "id": "new:https://github.com/openfisca/openfisca-morocco",
+          "kind": "new",
+          "key": "https://github.com/openfisca/openfisca-morocco",
+          "title": "openfisca/openfisca-morocco",
+          "country": "France",
+          "description": "OpenFisca country package for Morocco — tax and benefit system as code",
+          "url": "https://www.govtechindex.cloud/repo/openfisca/openfisca-morocco",
+          "source_url": "https://github.com/openfisca/openfisca-morocco",
+          "stars": 0,
+          "language": "Python",
+          "created_at": "2026-11-11T18:06:53Z",
+          "evidence": {},
+          "score": 8.662,
+          "summary": "OpenFisca country package for Morocco that encodes its tax and benefit rules as code, so they can be simulated and tested.",
+          "hidden": false
+        },
+        {
+          "id": "new:https://github.com/Municipality-of-Rotterdam/pc_labeling",
+          "kind": "new",
+          "key": "https://github.com/Municipality-of-Rotterdam/pc_labeling",
+          "title": "Municipality-of-Rotterdam/pc_labeling",
+          "country": "Netherlands",
+          "description": "Pointcloud instance/semantic segmentation labeling tool",
+          "url": "https://www.govtechindex.cloud/repo/Municipality-of-Rotterdam/pc_labeling",
+          "source_url": "https://github.com/Municipality-of-Rotterdam/pc_labeling",
+          "stars": 0,
+          "language": "Python",
+          "created_at": "2026-12-22T14:07:51Z",
+          "evidence": {},
+          "score": 8.24,
+          "summary": "Labeling tool for point clouds that supports instance and semantic segmentation, useful for building 3D city and terrain datasets.",
+          "hidden": false
+        },
+        {
+          "id": "rising:https://github.com/belastingdienst/ALEF",
+          "kind": "rising",
+          "key": "https://github.com/belastingdienst/ALEF",
+          "title": "belastingdienst/ALEF",
+          "country": "Netherlands",
+          "description": "Agile Law Execution Factory",
+          "url": "https://www.govtechindex.cloud/repo/belastingdienst/ALEF",
+          "source_url": "https://github.com/belastingdienst/ALEF",
+          "stars": 39,
+          "language": "JetBrains MPS",
+          "created_at": "2026-05-29T07:28:25Z",
+          "evidence": {
+            "stars_before": 34,
+            "stars_now": 39,
+            "since": "2026-11-29"
+          },
+          "score": 0.114,
+          "summary": "Agile Law Execution Factory: an approach to turning legislation into executable software, so rules are implemented directly from law.",
+          "hidden": false
+        },
+        {
+          "id": "rising:https://github.com/FedRAMP/rules",
+          "kind": "rising",
+          "key": "https://github.com/FedRAMP/rules",
+          "title": "FedRAMP/rules",
+          "country": "U.S. Federal",
+          "description": "This repository contains the structured machine-readable rules for FedRAMP.",
+          "url": "https://www.govtechindex.cloud/repo/FedRAMP/rules",
+          "source_url": "https://github.com/FedRAMP/rules",
+          "stars": 68,
+          "language": "TypeScript",
+          "created_at": "2026-04-12T15:14:36Z",
+          "evidence": {
+            "stars_before": 61,
+            "stars_now": 68,
+            "since": "2026-11-29"
+          },
+          "score": 0.099,
+          "summary": "Structured, machine-readable FedRAMP security rules that tools and assessors can validate and process automatically.",
+          "hidden": false
+        }
+      ],
+      "posts": {
+        "digest": {
+          "kind": "digest",
+          "text": "📦 This week in the Open GovTech Index: 161 new public repos from 70 government accounts in 18 places.\nBusiest: European Union (40), U.K. Central (24), Germany (20).\nNow tracking 106,017 public repos across 75 places.\nhttps://www.govtechindex.cloud/week\n#GovTech #OpenSource",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117859491416623089",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5o65kxpdv2z"
+          },
+          "posted_at": "2026-12-27T17:38:39+00:00"
+        }
+      }
+    },
     {
       "week_of": "2026-12-20",
       "scrape_timestamp": "2026-12-20T08:50:34.821560+00:00",
