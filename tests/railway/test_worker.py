@@ -771,3 +771,19 @@ def test_new_repos_are_classified_before_the_backlog():
     assert state.cursor == 'a'  # a run of only fresh repos leaves the backlog cursor alone
     advance_cursor(state, None, [repos[1], repos[2]], floor)
     assert state.cursor == 'c'
+
+
+def test_rechecks_get_their_own_rotating_allowance():
+    from types import SimpleNamespace as R
+    from govtech_scraper.cloud_worker import split_acquisitions
+    pending = [R(html_url=u) for u in ('n1', 't3', 'n2', 't1', 'n3', 't2')]
+    tagged = {'t1', 't2', 't3'}
+    # Off by default: one shared pass, unchanged order.
+    main, recheck = split_acquisitions(pending, tagged, source_limit=4, recheck_limit=0)
+    assert [r.html_url for r in main] == ['n1', 't3', 'n2', 't1'] and recheck == []
+    # On: untagged repos keep the whole main allowance; re-checks rotate by URL.
+    main, recheck = split_acquisitions(pending, tagged, source_limit=2, recheck_limit=2)
+    assert [r.html_url for r in main] == ['n1', 'n2']
+    assert [r.html_url for r in recheck] == ['t1', 't2']
+    _, recheck = split_acquisitions(pending, tagged, source_limit=2, recheck_limit=2, recheck_cursor='t2')
+    assert [r.html_url for r in recheck] == ['t3', 't1']
