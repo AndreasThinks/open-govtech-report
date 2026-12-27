@@ -101,6 +101,14 @@ python -m govtech_scraper.cloud_worker --mode classify \
   --concurrency 2 --deadline 1800 --checkpoint-margin 180
 ```
 
+`--recheck-limit N` (default 0, off) gives already-tagged repositories that were
+pushed since their README was cached their own allowance of README re-reads, after
+the main `--source-limit` pass. A push hides a stored result from public counts until
+its README is re-read; most re-reads prove the evidence unchanged and keep the result
+without inference. Re-checks rotate from their own `recheck_cursor` and stop early
+enough to leave a third of the remaining paid window (at least ten minutes) for
+classification. With 0, re-checks share the `--source-limit` pass as before.
+
 Paid mode verifies `/data` in `/proc/self/mountinfo`, not just an environment name.
 No ephemeral fallback exists. The route is fixed to `openai/gpt-6-luna`, prompt
 `evidence-v2-field-abstention`, the reviewed packaged taxonomy and 900 output tokens.

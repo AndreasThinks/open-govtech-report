@@ -235,6 +235,25 @@ def prioritise(repos, cursor, fresh_floor):
     return fresh + [r for r in rest if r.html_url > cursor] + [r for r in rest if r.html_url <= cursor]
 
 
+def split_acquisitions(pending, assessed, *, source_limit, recheck_limit, recheck_cursor=''):
+    """Split README acquisitions into the main pass and a separate re-check pass.
+
+    `pending` is the prioritised list of repos the planner wants re-read; `assessed`
+    holds URLs that already have a labelled or abstained result. A push hides such a
+    result until its README is re-read, and most re-reads keep it for free, so with
+    recheck_limit > 0 they get their own allowance instead of competing with
+    untagged repos. Re-checks rotate from their own cursor so a repo whose README
+    keeps failing cannot hold the front of the queue. recheck_limit == 0 keeps the
+    single shared pass.
+    """
+    if recheck_limit <= 0:
+        return pending[:source_limit], []
+    main = [r for r in pending if r.html_url not in assessed][:source_limit]
+    waiting = sorted((r for r in pending if r.html_url in assessed), key=lambda r: r.html_url)
+    rotated = [r for r in waiting if r.html_url > recheck_cursor] + [r for r in waiting if r.html_url <= recheck_cursor]
+    return main, rotated[:recheck_limit]
+
+
 def advance_cursor(state, db, items, fresh_floor):
     """Move the rotating cursor past the last backlog repo handled; fresh repos don't move it."""
     backlog = [r for r in items if not _is_fresh(r, fresh_floor)]
@@ -268,8 +287,8 @@ class Worker:
 
     async def run(self, *, mode='dry-run', publish=False, rollout=False,
                   inference_enabled=False, authorization_id=None, limit=50, source_limit=50,
-                  concurrency=2, deadline_seconds=1800, checkpoint_margin=180):
-        if mode not in ('dry-run', 'classify') or not 1 <= concurrency <= 2 or min(limit, source_limit) < 1:
+                  recheck_limit=0, concurrency=2, deadline_seconds=1800, checkpoint_margin=180):
+        if mode not in ('dry-run', 'classify') or not 1 <= concurrency <= 2 or min(limit, source_limit) < 1 or recheck_limit < 0:
             raise ValueError('Invalid worker bounds')
         if deadline_seconds <= checkpoint_margin or checkpoint_margin < 1:
             raise ValueError('Deadline must reserve checkpoint time')
@@ -326,8 +345,15 @@ class Worker:
                 plans = [(r, planner.plan(r)) for r in repos]
                 status['planned'] = len(plans)
                 status['quarantined'] = sum(p.action == PlanAction.QUARANTINE for _, p in plans)
-                acquire = [r for r,p in plans if p.action == PlanAction.ACQUIRE][:source_limit]
+                assessed = {u for (u,) in db.conn.execute(
+                    "SELECT html_url FROM evidence_classifications WHERE model=? AND status IN ('labelled','abstained')",
+                    (MODEL,))}
+                acquire, recheck = split_acquisitions(
+                    [r for r,p in plans if p.action == PlanAction.ACQUIRE], assessed,
+                    source_limit=source_limit, recheck_limit=recheck_limit,
+                    recheck_cursor=self.state.get(db, 'recheck_cursor', ''))
                 status['acquire'] = len(acquire)
+                status['recheck'] = len(recheck)
                 if mode == 'dry-run':
                     status['reused'] = sum(p.action == PlanAction.REUSE for _,p in plans)
                     return status
@@ -341,6 +367,16 @@ class Worker:
                             deadline=paid_deadline, clock=self.clock), timeout=max(.001, paid_deadline-self.clock()))
                     finally:
                         advance_cursor(self.state, db, acquire, fresh_floor)
+                # Re-checks run after the main pass so untagged repos are never delayed.
+                # They stop early enough to leave a third of the remaining paid window
+                # (at least ten minutes) for classification.
+                recheck_deadline = paid_deadline - max(600, (paid_deadline - self.clock()) / 3)
+                if recheck and self.sources and self.clock() < recheck_deadline:
+                    try:
+                        await asyncio.wait_for(self.sources.acquire(db, recheck, limit=recheck_limit,
+                            deadline=recheck_deadline, clock=self.clock), timeout=max(.001, recheck_deadline-self.clock()))
+                    finally:
+                        self.state.set(db, 'recheck_cursor', recheck[-1].html_url)
                 queue = []
                 for repo in repos:
                     plan = planner.plan(repo)
@@ -517,6 +553,8 @@ def parser():
     result.add_argument('--effective-at')
     result.add_argument('--limit', type=int, default=50)
     result.add_argument('--source-limit', type=int, default=50)
+    result.add_argument('--recheck-limit', type=int, default=0,
+                        help='Separate README re-reads for already-tagged repos that were pushed (0 = share --source-limit)')
     result.add_argument('--concurrency', type=int, default=2)
     result.add_argument('--deadline', type=int, default=1800)
     result.add_argument('--checkpoint-margin', type=int, default=180)
@@ -586,7 +624,7 @@ def execute(args):
     status = asyncio.run(worker.run(mode=args.mode, publish=args.publish, rollout=args.rollout,
         inference_enabled=os.environ.get('GOVTECH_INFERENCE_ENABLED') == 'true',
         authorization_id=args.authorization_id, limit=args.limit, source_limit=args.source_limit,
-        concurrency=args.concurrency, deadline_seconds=args.deadline, checkpoint_margin=args.checkpoint_margin))
+        recheck_limit=getattr(args, 'recheck_limit', 0), concurrency=args.concurrency, deadline_seconds=args.deadline, checkpoint_margin=args.checkpoint_margin))
     print(json.dumps(status, sort_keys=True))
 
 
