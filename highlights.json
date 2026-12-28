@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T17:38:39+00:00",
+  "updated_at": "2026-12-28T21:49:36+00:00",
   "weeks": [
     {
       "week_of": "2026-12-27",
@@ -111,6 +111,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5o65kxpdv2z"
           },
           "posted_at": "2026-12-27T17:38:39+00:00"
+        },
+        "pick:new:https://github.com/ECCC-MSC/boreal-io": {
+          "kind": "pick",
+          "text": "✨ New government project: boreal-io, from ECCC-MSC (Canada)\nMojo-accelerated readers for RPN and BURP weather data files, converting them to DataFrames and CF-compliant xarray cubes.\nhttps://www.govtechindex.cloud/repo/ECCC-MSC/boreal-io",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117866140521240337",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5r4n7uxvy2f"
+          },
+          "posted_at": "2026-12-28T21:49:36+00:00"
         }
       }
     },
