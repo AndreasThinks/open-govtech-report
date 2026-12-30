@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-29T19:25:14+00:00",
+  "updated_at": "2026-12-30T18:53:02+00:00",
   "weeks": [
     {
       "week_of": "2026-12-27",
@@ -129,6 +129,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5tezygrb72w"
           },
           "posted_at": "2026-12-29T19:25:14+00:00"
+        },
+        "pick:new:https://github.com/openfisca/openfisca-morocco": {
+          "kind": "pick",
+          "text": "✨ New government project: openfisca-morocco, from openfisca (France)\nOpenFisca country package for Morocco that encodes its tax and benefit rules as code, so they can be simulated and tested.\nhttps://www.govtechindex.cloud/repo/openfisca/openfisca-morocco",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117876770831695309",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5vtpd5ogg2k"
+          },
+          "posted_at": "2026-12-30T18:53:02+00:00"
         }
       }
     },
