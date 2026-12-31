@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-30T18:53:02+00:00",
+  "updated_at": "2026-12-31T19:15:04+00:00",
   "weeks": [
     {
       "week_of": "2026-12-27",
@@ -138,6 +138,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5vtpd5ogg2k"
           },
           "posted_at": "2026-12-30T18:53:02+00:00"
+        },
+        "pick:rising:https://github.com/FedRAMP/rules": {
+          "kind": "pick",
+          "text": "📈 Catching on: rules, from FedRAMP (U.S. Federal)\nStructured, machine-readable FedRAMP security rules that tools and assessors can validate and process automatically. 61 → 68 stars since 29 Nov.\nhttps://www.govtechindex.cloud/repo/FedRAMP/rules",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117882519811361995",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5yffnuwpe2c"
+          },
+          "posted_at": "2026-12-31T19:15:04+00:00"
         }
       }
     },
