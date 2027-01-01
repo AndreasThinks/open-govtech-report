@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-31T19:15:04+00:00",
+  "updated_at": "2027-01-01T19:14:55+00:00",
   "weeks": [
     {
       "week_of": "2026-12-27",
@@ -147,6 +147,15 @@
             "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n5yffnuwpe2c"
           },
           "posted_at": "2026-12-31T19:15:04+00:00"
+        },
+        "pick:new:https://github.com/Municipality-of-Rotterdam/pc_labeling": {
+          "kind": "pick",
+          "text": "✨ New government project: pc_labeling, from Municipality-of-Rotterdam (Netherlands)\nLabeling tool for point clouds that supports instance and semantic segmentation, useful for building 3D city and terrain datasets.\nhttps://www.govtechindex.cloud/repo/Municipality-of-Rotterdam/pc_labeling",
+          "sent": {
+            "mastodon": "https://fosstodon.org/@govtechindex/117888181529792135",
+            "bluesky": "https://bsky.app/profile/govtechindex.cloud/post/3n62vucknqc2w"
+          },
+          "posted_at": "2027-01-01T19:14:55+00:00"
         }
       }
     },
